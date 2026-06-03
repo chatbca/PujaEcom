@@ -1,0 +1,179 @@
+const orderRepository = require('../repositories/order.repository');
+const cartRepository = require('../repositories/cart.repository');
+const addressRepository = require('../repositories/address.repository');
+const prisma = require('../config/prisma');
+const AppError = require('../utils/AppError');
+
+class OrderService {
+  async createOrder(userId, orderData) {
+    const { addressId, paymentMethod } = orderData;
+
+    // 1. Verify Shipping Address
+    const address = await addressRepository.findById(addressId);
+    if (!address) {
+      throw new AppError('Shipping address not found', 404);
+    }
+    if (address.userId !== userId) {
+      throw new AppError('You do not have permission to use this address', 403);
+    }
+
+    // 2. Retrieve Cart & Items
+    const cart = await cartRepository.findByUserId(userId);
+    if (!cart.items || cart.items.length === 0) {
+      throw new AppError('Cannot place order. Your cart is empty.', 400);
+    }
+
+    // 3. Perform Order Creation and Stock Deduction in a Database Transaction
+    const order = await prisma.$transaction(async (tx) => {
+      let totalAmount = 0;
+      const orderItemsToCreate = [];
+      const stockUpdates = [];
+
+      // Validate stock and accumulate pricing
+      for (const item of cart.items) {
+        if (item.productId) {
+          // Fetch product directly using transaction client to ensure isolation level
+          const product = await tx.product.findUnique({
+            where: { id: item.productId },
+          });
+
+          if (!product) {
+            throw new AppError(`Product not found: ${item.productId}`, 404);
+          }
+
+          if (!product.isAvailable || product.stock < item.quantity) {
+            throw new AppError(
+              `Insufficient stock for product: ${product.name}. Only ${product.stock} items left.`,
+              400
+            );
+          }
+
+          const itemPrice = parseFloat(product.price);
+          totalAmount += itemPrice * item.quantity;
+
+          orderItemsToCreate.push({
+            productId: item.productId,
+            quantity: item.quantity,
+            price: itemPrice,
+          });
+
+          // Prepare stock deduction
+          stockUpdates.push(
+            tx.product.update({
+              where: { id: item.productId },
+              data: {
+                stock: {
+                  decrement: item.quantity,
+                },
+              },
+            })
+          );
+        } else if (item.pujaBucketId) {
+          const bucket = await tx.pujaBucket.findUnique({
+            where: { id: item.pujaBucketId },
+          });
+
+          if (!bucket) {
+            throw new AppError(`Puja Bucket not found: ${item.pujaBucketId}`, 404);
+          }
+
+          const itemPrice = parseFloat(bucket.price);
+          totalAmount += itemPrice * item.quantity;
+
+          orderItemsToCreate.push({
+            pujaBucketId: item.pujaBucketId,
+            quantity: item.quantity,
+            price: itemPrice,
+          });
+        }
+      }
+
+      // Execute stock deductions
+      await Promise.all(stockUpdates);
+
+      // Create Order
+      const newOrder = await tx.order.create({
+        data: {
+          userId,
+          addressId,
+          totalAmount,
+          items: {
+            create: orderItemsToCreate,
+          },
+        },
+        include: {
+          items: true,
+        },
+      });
+
+      // Create initial Payment entry
+      await tx.payment.create({
+        data: {
+          orderId: newOrder.id,
+          method: paymentMethod,
+          amount: totalAmount,
+          status: 'PENDING',
+        },
+      });
+
+      // Clear the user's cart items
+      await tx.cartItem.deleteMany({
+        where: { cartId: cart.id },
+      });
+
+      return newOrder;
+    });
+
+    // Return the created order with complete populated models
+    return orderRepository.findById(order.id);
+  }
+
+  async getOrderById(id, userId, role) {
+    const order = await orderRepository.findById(id);
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+    // Users can only view their own orders. Admins can view all.
+    if (role !== 'ADMIN' && order.userId !== userId) {
+      throw new AppError('You do not have permission to view this order', 403);
+    }
+    return order;
+  }
+
+  async getMyOrders(userId, query) {
+    const options = {
+      page: query.page ? parseInt(query.page, 10) : 1,
+      limit: query.limit ? parseInt(query.limit, 10) : 10,
+      userId,
+      status: query.status,
+    };
+    return orderRepository.findAll(options);
+  }
+
+  async getAllOrders(query) {
+    const options = {
+      page: query.page ? parseInt(query.page, 10) : 1,
+      limit: query.limit ? parseInt(query.limit, 10) : 10,
+      status: query.status,
+    };
+    return orderRepository.findAll(options);
+  }
+
+  async updateOrderStatus(id, status) {
+    const order = await orderRepository.findById(id);
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+    return orderRepository.updateStatus(id, status);
+  }
+
+  async updateOrderPayment(id, paymentData) {
+    const order = await orderRepository.findById(id);
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+    return orderRepository.updatePayment(id, paymentData);
+  }
+}
+
+module.exports = new OrderService();
