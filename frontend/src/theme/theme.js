@@ -1,96 +1,182 @@
 import { createTheme } from '@mui/material/styles';
 
-const getThemeOptions = (mode) => ({
-  palette: {
-    mode,
-    primary: {
-      main: '#4169E1', // Royal Blue
-      light: '#6F8DF2',
-      dark: '#2A4CB8',
-      contrastText: '#ffffff',
+const getThemeOptions = (mode) => {
+  const isLight = mode === 'light';
+  
+  return {
+    palette: {
+      mode,
+      primary: {
+        main: isLight ? '#2E3A87' : '#D4AF37', // Royal Indigo (light) / Temple Gold (dark)
+        light: isLight ? '#4A5AB8' : '#E5C158',
+        dark: isLight ? '#1B245A' : '#B08E22',
+        contrastText: isLight ? '#FFFDF8' : '#141218',
+      },
+      secondary: {
+        main: isLight ? '#D4AF37' : '#E67E22', // Temple Gold (light) / Sacred Saffron (dark)
+        light: isLight ? '#E5C158' : '#F39C12',
+        dark: isLight ? '#B08E22' : '#D35400',
+        contrastText: isLight ? '#141218' : '#FFFDF8',
+      },
+      error: {
+        main: '#7B1E3A', // Sacred Maroon
+        light: '#A03653',
+        dark: '#541024',
+        contrastText: '#FFFDF8',
+      },
+      warning: {
+        main: '#E67E22', // Sacred Saffron
+        light: '#F39C12',
+        dark: '#D35400',
+        contrastText: '#FFFDF8',
+      },
+      background: {
+        default: isLight ? '#FFFDF8' : '#131116', // Ivory White / Deep Spiritual Charcoal
+        paper: isLight ? '#FFFFFF' : '#1B181E',
+        neutral: isLight ? '#FAF6EC' : '#252129',
+      },
+      text: {
+        primary: isLight ? '#231F20' : '#FFFDF8', // Charcoal / Ivory White
+        secondary: isLight ? '#5C5346' : '#BCA89F', // Muted brass/warm-grey
+      },
+      divider: isLight ? '#EAE3D2' : '#3E3424', // Fine brassy/gold lines
     },
-    secondary: {
-      main: '#833AB4', // Purple
-      light: '#B25DDE',
-      dark: '#581F80',
-      contrastText: '#ffffff',
+    typography: {
+      fontFamily: '"Inter", sans-serif',
+      h1: { 
+        fontFamily: '"Cinzel", serif', 
+        fontSize: '2.5rem', 
+        fontWeight: 700, 
+        letterSpacing: '0.05em',
+        color: isLight ? '#2E3A87' : '#D4AF37'
+      },
+      h2: { 
+        fontFamily: '"Cinzel", serif', 
+        fontSize: '2rem', 
+        fontWeight: 700, 
+        letterSpacing: '0.04em',
+        color: isLight ? '#2E3A87' : '#D4AF37'
+      },
+      h3: { 
+        fontFamily: '"Cinzel", serif', 
+        fontSize: '1.625rem', 
+        fontWeight: 700, 
+        letterSpacing: '0.03em',
+        color: isLight ? '#2E3A87' : '#D4AF37'
+      },
+      h4: { 
+        fontFamily: '"Cinzel", serif', 
+        fontSize: '1.375rem', 
+        fontWeight: 600, 
+        letterSpacing: '0.02em',
+        color: isLight ? '#2E3A87' : '#D4AF37'
+      },
+      h5: { 
+        fontFamily: '"Cormorant Garamond", serif', 
+        fontSize: '1.15rem', 
+        fontWeight: 700, 
+        letterSpacing: '0.02em'
+      },
+      h6: { 
+        fontFamily: '"Cormorant Garamond", serif', 
+        fontSize: '1rem', 
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em'
+      },
+      body1: { fontSize: '0.975rem', lineHeight: 1.6 },
+      body2: { fontSize: '0.875rem', lineHeight: 1.5 },
+      button: { 
+        fontFamily: '"Cinzel", serif',
+        textTransform: 'uppercase', 
+        fontWeight: 600,
+        letterSpacing: '0.1em'
+      },
     },
-    background: {
-      default: mode === 'light' ? '#F5F8FF' : '#0B0F19',
-      paper: mode === 'light' ? '#ffffff' : '#111827',
-      neutral: mode === 'light' ? '#EAEFFC' : '#1F2937',
+    shape: {
+      borderRadius: 4, // Sharp, premium heritage style angles
     },
-    text: {
-      primary: mode === 'light' ? '#1F2937' : '#F9FAFB',
-      secondary: mode === 'light' ? '#6B7280' : '#9CA3AF',
-    },
-  },
-  typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h1: { fontSize: '2.25rem', fontWeight: 800, letterSpacing: '-0.025em' },
-    h2: { fontSize: '1.875rem', fontWeight: 700, letterSpacing: '-0.025em' },
-    h3: { fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em' },
-    h4: { fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.015em' },
-    h5: { fontSize: '1rem', fontWeight: 600 },
-    h6: { fontSize: '0.875rem', fontWeight: 600 },
-    body1: { fontSize: '1rem', lineHeight: 1.5 },
-    body2: { fontSize: '0.875rem', lineHeight: 1.43 },
-    button: { textTransform: 'none', fontWeight: 600 },
-  },
-  shape: {
-    borderRadius: 12,
-  },
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
-          boxShadow: 'none',
-          '&:hover': {
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: 2,
+            boxShadow: 'none',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'transparent',
+            transition: 'all 0.3s ease',
+            padding: '8px 20px',
+            '&:hover': {
+              boxShadow: 'none',
+              borderRadius: 2,
+            },
+          },
+          containedPrimary: {
+            backgroundColor: isLight ? '#2E3A87' : '#D4AF37',
+            borderColor: isLight ? '#2E3A87' : '#D4AF37',
+            color: isLight ? '#FFFDF8' : '#141218',
+            '&:hover': {
+              backgroundColor: isLight ? '#1B245A' : '#B08E22',
+              borderColor: isLight ? '#1B245A' : '#B08E22',
+            }
+          },
+          outlinedPrimary: {
+            borderColor: isLight ? '#2E3A87' : '#D4AF37',
+            color: isLight ? '#2E3A87' : '#D4AF37',
+            '&:hover': {
+              borderColor: isLight ? '#1B245A' : '#B08E22',
+              backgroundColor: isLight ? 'rgba(46, 58, 135, 0.04)' : 'rgba(212, 175, 55, 0.04)',
+            }
+          }
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            backgroundImage: 'none',
+            border: `1px solid ${isLight ? '#EAE3D2' : '#3E3424'}`, // Elegant brassy borders
+            boxShadow: 'none', // Flat luxury design
+          },
+        },
+      },
+      MuiAppBar: {
+        styleOverrides: {
+          root: {
+            backgroundColor: isLight ? '#FFFDF8' : '#131116',
+            color: isLight ? '#231F20' : '#FFFDF8',
+            borderBottom: `2px solid #D4AF37`, // Sacred gold boundary accent line
             boxShadow: 'none',
           },
         },
       },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-          boxShadow: mode === 'light' 
-            ? '0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05)'
-            : '0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3)',
+      MuiDrawer: {
+        styleOverrides: {
+          paper: {
+            borderRight: `2px solid #D4AF37`, // Sacred gold boundary accent line
+            backgroundColor: isLight ? '#FFFDF8' : '#131116',
+          },
+        },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          head: {
+            fontFamily: '"Cinzel", serif',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            fontSize: '0.8rem',
+            letterSpacing: '0.05em',
+            backgroundColor: isLight ? '#2E3A87' : '#252129',
+            color: isLight ? '#D4AF37' : '#D4AF37', // Gold text on Indigo header
+          },
+          root: {
+            borderBottom: `1px solid ${isLight ? '#F3ECE0' : '#2D2733'}`,
+          }
         },
       },
     },
-    MuiAppBar: {
-      styleOverrides: {
-        root: {
-          backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.8)' : 'rgba(17, 24, 39, 0.8)',
-          color: mode === 'light' ? '#1F2937' : '#F9FAFB',
-          backdropFilter: 'blur(8px)',
-          boxShadow: 'none',
-          borderBottom: `1px solid ${mode === 'light' ? '#E5E7EB' : '#374151'}`,
-        },
-      },
-    },
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          borderRight: `1px solid ${mode === 'light' ? '#E5E7EB' : '#374151'}`,
-          backgroundColor: mode === 'light' ? '#ffffff' : '#111827',
-        },
-      },
-    },
-    MuiTableCell: {
-      styleOverrides: {
-        head: {
-          fontWeight: 600,
-          backgroundColor: mode === 'light' ? '#F9FAFB' : '#1F2937',
-        },
-      },
-    },
-  },
-});
+  };
+};
 
 export const lightTheme = createTheme(getThemeOptions('light'));
 export const darkTheme = createTheme(getThemeOptions('dark'));

@@ -193,7 +193,7 @@ const Products = () => {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h3" fontWeight="800">
           Product Catalog
         </Typography>
@@ -210,7 +210,7 @@ const Products = () => {
       {/* Query Filters */}
       <Paper sx={{ p: 2, mb: 3, borderRadius: 2 }}>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={6} display="flex" gap={1.5} alignItems="center">
+          <Grid xs={12} md={6} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
             <SearchIcon color="action" />
             <TextField
               placeholder="Search products by name or SKU..."
@@ -221,10 +221,10 @@ const Products = () => {
                 setPage(0);
               }}
               fullWidth
-              InputProps={{ disableUnderline: true }}
+              slotProps={{ input: { disableUnderline: true } }}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid xs={12} md={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Filter by Category</InputLabel>
               <Select
@@ -279,7 +279,7 @@ const Products = () => {
                 return (
                   <TableRow key={row.id} hover>
                     <TableCell>
-                      <Box display="flex" alignItems="center" gap={2}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <img
                           src={row.images?.[0]?.url || 'https://via.placeholder.com/40'}
                           alt={row.name}
@@ -291,7 +291,7 @@ const Products = () => {
                     <TableCell>{row.category?.name || 'Uncategorized'}</TableCell>
                     <TableCell>Rs. {row.price}</TableCell>
                     <TableCell align="center">
-                      <Box display="flex" justifyContent="center" alignItems="center" gap={0.5}>
+                      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0.5 }}>
                         <Typography variant="body2" fontWeight="600" color={isOutOfStock ? 'error.main' : isLowStock ? 'warning.main' : 'inherit'}>
                           {row.stock}
                         </Typography>
@@ -344,7 +344,7 @@ const Products = () => {
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
             
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid xs={12} sm={6}>
                 <TextField
                   {...register('name')}
                   label="Product Name"
@@ -353,7 +353,7 @@ const Products = () => {
                   helperText={errors.name?.message}
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid xs={12} sm={6}>
                 <FormControl fullWidth error={!!errors.categoryId}>
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -369,7 +369,7 @@ const Products = () => {
                 </FormControl>
               </Grid>
               
-              <Grid item xs={12}>
+              <Grid xs={12}>
                 <TextField
                   {...register('description')}
                   label="Product Description"
@@ -381,33 +381,37 @@ const Products = () => {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={4}>
+               <Grid xs={12} sm={4}>
                 <TextField
                   {...register('price')}
                   label="Selling Price"
                   type="number"
                   fullWidth
-                  InputProps={{
-                    startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                  slotProps={{
+                    input: {
+                      startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                    }
                   }}
                   error={!!errors.price}
                   helperText={errors.price?.message}
                 />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid xs={12} sm={4}>
                 <TextField
                   {...register('compareAtPrice')}
                   label="Compare At Price (MRP)"
                   type="number"
                   fullWidth
-                  InputProps={{
-                    startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                  slotProps={{
+                    input: {
+                      startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                    }
                   }}
                   error={!!errors.compareAtPrice}
                   helperText={errors.compareAtPrice?.message}
                 />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid xs={12} sm={4}>
                 <TextField
                   {...register('stock')}
                   label="Initial Stock Level"
@@ -419,7 +423,7 @@ const Products = () => {
               </Grid>
 
               {/* Media Upload Area */}
-              <Grid item xs={12}>
+              <Grid xs={12}>
                 <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>Product Media (JPEG, PNG, converted to WebP)</Typography>
                 <Button
                   variant="outlined"

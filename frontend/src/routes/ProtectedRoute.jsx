@@ -10,10 +10,12 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   if (isLoading) {
     return (
       <Box 
-        display="flex" 
-        justifyContent="center" 
-        alignItems="center" 
-        minHeight="100vh"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '100vh',
+        }}
       >
         <CircularProgress color="primary" />
       </Box>

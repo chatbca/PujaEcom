@@ -1,6 +1,6 @@
 const dotenv = require('dotenv');
 const app = require('./app');
-const prisma = require('./config/prisma');
+const prisma = require('./config/prisma'); // DB Connection config
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (err) => {

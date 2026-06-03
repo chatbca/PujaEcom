@@ -52,7 +52,7 @@ const categoryPerformance = [
   { name: 'Puja Kits (Buckets)', value: 20 },
 ];
 
-const COLORS = ['#4169E1', '#833AB4', '#FFB800'];
+const COLORS = ['#2E3A87', '#D4AF37', '#E67E22'];
 
 const topProducts = [
   { name: 'Handcrafted Brass Puja Thali', sales: 450, stock: 45, progress: 85 },
@@ -70,10 +70,10 @@ const recentOrders = [
 
 const Dashboard = () => {
   const stats = [
-    { title: 'Total Revenue', value: 'Rs. 3,82,000', icon: <RevenueIcon fontSize="large" />, color: '#4169E1' },
-    { title: 'Total Orders', value: '1,030', icon: <OrdersIcon fontSize="large" />, color: '#833AB4' },
-    { title: 'Pending Orders', value: '85', icon: <PendingIcon fontSize="large" />, color: '#FFB800' },
-    { title: 'Active Customers', value: '640', icon: <ActiveUsersIcon fontSize="large" />, color: '#10B981' },
+    { title: 'Total Revenue', value: 'Rs. 3,82,000', icon: <RevenueIcon fontSize="large" />, color: '#2E3A87' },
+    { title: 'Total Orders', value: '1,030', icon: <OrdersIcon fontSize="large" />, color: '#D4AF37' },
+    { title: 'Pending Orders', value: '85', icon: <PendingIcon fontSize="large" />, color: '#E67E22' },
+    { title: 'Active Customers', value: '640', icon: <ActiveUsersIcon fontSize="large" />, color: '#7B1E3A' },
   ];
 
   return (
@@ -85,7 +85,7 @@ const Dashboard = () => {
       {/* Grid of Key Stats Widgets */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid xs={12} sm={6} md={3} key={index}>
             <Card sx={{ position: 'relative', overflow: 'hidden', borderRadius: 3 }}>
               <Box 
                 sx={{ 
@@ -118,25 +118,25 @@ const Dashboard = () => {
       {/* Charts Grid */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {/* Revenue Area Chart */}
-        <Grid item xs={12} lg={8}>
+        <Grid xs={12} lg={8}>
           <Paper sx={{ p: 3, borderRadius: 3 }}>
             <Typography variant="h5" sx={{ mb: 3, fontWeight: 700 }}>
               Revenue & Order Trends
             </Typography>
             <Box sx={{ width: '100%', height: 300 }}>
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueData}>
                   <defs>
                     <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4169E1" stopOpacity={0.4}/>
-                      <stop offset="95%" stopColor="#4169E1" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#2E3A87" stopOpacity={0.4}/>
+                      <stop offset="95%" stopColor="#2E3A87" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="month" />
                   <YAxis />
                   <Tooltip formatter={(value) => [`Rs. ${value}`, 'Revenue']} />
-                  <Area type="monotone" dataKey="revenue" stroke="#4169E1" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
+                  <Area type="monotone" dataKey="revenue" stroke="#2E3A87" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
                 </AreaChart>
               </ResponsiveContainer>
             </Box>
@@ -144,13 +144,13 @@ const Dashboard = () => {
         </Grid>
 
         {/* Category breakdown Pie Chart */}
-        <Grid item xs={12} lg={4}>
+        <Grid xs={12} lg={4}>
           <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
             <Typography variant="h5" sx={{ mb: 3, fontWeight: 700 }}>
               Category Share
             </Typography>
             <Box sx={{ width: '100%', height: 220, display: 'flex', justifyContent: 'center' }}>
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={categoryPerformance}
@@ -177,7 +177,7 @@ const Dashboard = () => {
       {/* Lists Grid */}
       <Grid container spacing={3}>
         {/* Top Selling Products */}
-        <Grid item xs={12} lg={6}>
+        <Grid xs={12} lg={6}>
           <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
             <Typography variant="h5" sx={{ mb: 3, fontWeight: 700 }}>
               Top Selling Products
@@ -185,7 +185,7 @@ const Dashboard = () => {
             <Box>
               {topProducts.map((p, index) => (
                 <Box key={index} sx={{ mb: 3.5 }}>
-                  <Box display="flex" justifyContent="space-between" mb={1}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" fontWeight="600">{p.name}</Typography>
                     <Typography variant="body2" color="primary" fontWeight="600">{p.sales} Sales</Typography>
                   </Box>
@@ -204,7 +204,7 @@ const Dashboard = () => {
         </Grid>
 
         {/* Recent Orders Table */}
-        <Grid item xs={12} lg={6}>
+        <Grid xs={12} lg={6}>
           <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
             <Typography variant="h5" sx={{ mb: 3, fontWeight: 700 }}>
               Recent Orders

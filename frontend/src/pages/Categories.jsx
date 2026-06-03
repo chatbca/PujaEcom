@@ -142,7 +142,7 @@ const Categories = () => {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h3" fontWeight="800">
           Category Management
         </Typography>
@@ -168,7 +168,7 @@ const Categories = () => {
             setPage(0);
           }}
           fullWidth
-          InputProps={{ disableUnderline: true }}
+          slotProps={{ input: { disableUnderline: true } }}
         />
       </Paper>
 

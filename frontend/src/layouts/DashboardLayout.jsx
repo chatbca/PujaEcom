@@ -108,7 +108,7 @@ const DashboardLayout = () => {
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: [2] }}>
         <Typography variant="h5" color="primary" fontWeight="800" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          🕉️ PujaEcom <span style={{ fontSize: '0.65rem', padding: '2px 6px', background: '#4169E1', color: '#fff', borderRadius: '4px' }}>ADMIN</span>
+          🕉️ PujaEcom <span style={{ fontSize: '0.65rem', padding: '2px 6px', background: '#E67E22', color: '#fff', borderRadius: '4px' }}>ADMIN</span>
         </Typography>
         <IconButton onClick={toggleSidebar}>
           <ChevronLeftIcon />
@@ -144,10 +144,11 @@ const DashboardLayout = () => {
                 <ListItemIcon sx={{ minWidth: 42, color: isSelected ? 'inherit' : 'text.secondary' }}>
                   {item.icon}
                 </ListItemIcon>
-                <ListItemText 
-                  primary={item.text} 
-                  primaryTypographyProps={{ fontWeight: isSelected ? 600 : 500, fontSize: '0.9rem' }} 
-                />
+                <ListItemText>
+                  <Typography sx={{ fontWeight: isSelected ? 600 : 500, fontSize: '0.9rem' }}>
+                    {item.text}
+                  </Typography>
+                </ListItemText>
                 {item.badge && (
                   <Badge badgeContent={item.badge} color="error" sx={{ mr: 1.5 }} />
                 )}
@@ -276,7 +277,9 @@ const DashboardLayout = () => {
               <Divider />
               <MenuItem onClick={handleLogout}>
                 <ListItemIcon><LogoutIcon fontSize="small" color="error" /></ListItemIcon>
-                <ListItemText primary="Logout" primaryTypographyProps={{ color: 'error' }} />
+                <ListItemText>
+                  <Typography sx={{ color: 'error.main' }}>Logout</Typography>
+                </ListItemText>
               </MenuItem>
             </Menu>
           </Box>

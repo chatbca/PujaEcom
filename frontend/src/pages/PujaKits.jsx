@@ -217,7 +217,7 @@ const PujaKits = () => {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h3" fontWeight="800">
           Puja Kit (Bucket) Customizer
         </Typography>
@@ -234,7 +234,7 @@ const PujaKits = () => {
       {/* Grid of kits */}
       <Grid container spacing={3}>
         {kits.map((kit) => (
-          <Grid item xs={12} md={6} lg={4} key={kit.id}>
+          <Grid xs={12} md={6} lg={4} key={kit.id}>
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3 }}>
               <CardMedia
                 component="img"
@@ -258,18 +258,20 @@ const PujaKits = () => {
                 <List dense>
                   {kit.items.map((i, idx) => (
                     <ListItem key={idx} sx={{ p: 0 }}>
-                      <ListItemText 
-                        primary={`• ${i.product.name}`} 
-                        primaryTypographyProps={{ fontSize: '0.8rem' }}
-                        secondary={`Qty: ${i.quantity} x Rs. ${i.product.price}`}
-                        secondaryTypographyProps={{ fontSize: '0.75rem' }}
-                      />
+                      <ListItemText>
+                        <Typography sx={{ fontSize: '0.8rem' }}>
+                          • {i.product.name}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
+                          Qty: {i.quantity} x Rs. {i.product.price}
+                        </Typography>
+                      </ListItemText>
                     </ListItem>
                   ))}
                 </List>
                 
                 <Divider sx={{ my: 1.5 }} />
-                <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="caption" sx={{ textDecoration: 'line-through', color: 'text.secondary' }}>
                     MRP: Rs. {kit.originalPrice || kit.price}
                   </Typography>
@@ -296,7 +298,7 @@ const PujaKits = () => {
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
           <Grid container spacing={3}>
             {/* Left Inputs */}
-            <Grid item xs={12} md={6}>
+            <Grid xs={12} md={6}>
               <TextField
                 label="Kit Name"
                 fullWidth
@@ -328,16 +330,18 @@ const PujaKits = () => {
                 value={discountPercentage}
                 onChange={(e) => setDiscountPercentage(e.target.value)}
                 margin="normal"
-                InputProps={{
-                  endAdornment: <Typography>% Off</Typography>,
+                slotProps={{
+                  input: {
+                    endAdornment: <Typography>% Off</Typography>,
+                  }
                 }}
               />
             </Grid>
 
             {/* Right Items Selector */}
-            <Grid item xs={12} md={6}>
+            <Grid xs={12} md={6}>
               <Typography variant="h5" sx={{ mb: 2, fontWeight: 700 }}>Select Kit Items</Typography>
-              <Box display="flex" gap={1.5} alignItems="center" sx={{ mb: 2 }}>
+              <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', mb: 2 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Product</InputLabel>
                   <Select
@@ -371,14 +375,14 @@ const PujaKits = () => {
               <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Selected Products:</Typography>
               <Paper variant="outlined" sx={{ p: 1.5, maxHeight: 180, overflowY: 'auto', borderRadius: 2 }}>
                 {selectedItems.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary" textAlign="center" py={2}>
+                  <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>
                     No items selected yet.
                   </Typography>
                 ) : (
                   selectedItems.map((item) => (
-                    <Box key={item.productId} display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                    <Box key={item.productId} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                       <Typography variant="body2">{item.name} (x{item.quantity})</Typography>
-                      <Box display="flex" alignItems="center" gap={1}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Typography variant="body2" fontWeight="600">Rs. {item.price * item.quantity}</Typography>
                         <IconButton onClick={() => handleRemoveItem(item.productId)} size="small" color="error">
                           <RemoveIcon fontSize="small" />
@@ -393,16 +397,16 @@ const PujaKits = () => {
 
               {/* Live Calculator displays */}
               <Box sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 2 }}>
-                <Box display="flex" justifyContent="space-between" mb={1}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                   <Typography variant="body2">Calculated Base MRP:</Typography>
                   <Typography variant="body2" fontWeight="600">Rs. {totals.originalPrice}</Typography>
                 </Box>
-                <Box display="flex" justifyContent="space-between" mb={1}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                   <Typography variant="body2" color="success.main">Bundle Savings ({discountPercentage}%):</Typography>
                   <Typography variant="body2" color="success.main" fontWeight="600">- Rs. {totals.savings}</Typography>
                 </Box>
                 <Divider sx={{ my: 1 }} />
-                <Box display="flex" justifyContent="space-between">
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="subtitle1" fontWeight="700">Final Selling Price:</Typography>
                   <Typography variant="subtitle1" color="secondary.main" fontWeight="800">Rs. {totals.finalPrice}</Typography>
                 </Box>

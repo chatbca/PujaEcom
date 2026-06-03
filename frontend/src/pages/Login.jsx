@@ -78,11 +78,11 @@ const Login = () => {
       <Card sx={{ maxWidth: 440, width: '100%', borderRadius: 4, boxShadow: 24 }}>
         <CardContent sx={{ p: 4 }}>
           {/* Logo Title */}
-          <Box display="flex" flexDirection="column" alignItems="center" mb={4}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
             <Typography variant="h3" color="primary" fontWeight="900" sx={{ mb: 1 }}>
               🕉️ PujaEcom
             </Typography>
-            <Typography variant="body2" color="text.secondary" textAlign="center">
+            <Typography variant="body2" color="text.secondary" align="center">
               Sign in to platform management console
             </Typography>
           </Box>
@@ -102,12 +102,14 @@ const Login = () => {
               margin="normal"
               error={!!errors.email}
               helperText={errors.email?.message}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <EmailOutlined color="action" />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <EmailOutlined color="action" />
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
 
@@ -119,23 +121,25 @@ const Login = () => {
               margin="normal"
               error={!!errors.password}
               helperText={errors.password?.message}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockOutlined color="action" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <LockOutlined color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
 
-            <Box display="flex" justifyContent="space-between" alignItems="center" mt={2} mb={3}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2, mb: 3 }}>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -173,7 +177,7 @@ const Login = () => {
             variant="outlined" 
             sx={{ mt: 4, p: 2, borderRadius: 2, bgcolor: 'background.default', textAlign: 'center' }}
           >
-            <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
               DEVELOPER QUICK SEED CREDENTIALS
             </Typography>
             <Chip 

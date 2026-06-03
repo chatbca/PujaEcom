@@ -35,7 +35,7 @@ const Settings = () => {
 
       <Grid container spacing={3}>
         {/* Company Settings */}
-        <Grid item xs={12} md={6}>
+        <Grid xs={12} md={6}>
           <Paper sx={{ p: 3, borderRadius: 3 }}>
             <Typography variant="h5" fontWeight="700" sx={{ mb: 2 }}>Company Profile</Typography>
             <TextField
@@ -63,7 +63,7 @@ const Settings = () => {
         </Grid>
 
         {/* Transaction Fees & Cap Limits */}
-        <Grid item xs={12} md={6}>
+        <Grid xs={12} md={6}>
           <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
             <Typography variant="h5" fontWeight="700" sx={{ mb: 2 }}>Fees & Limits</Typography>
             <TextField
@@ -73,8 +73,10 @@ const Settings = () => {
               onChange={(e) => setCodLimit(e.target.value)}
               fullWidth
               margin="normal"
-              InputProps={{
-                startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+              slotProps={{
+                input: {
+                  startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                }
               }}
             />
             <TextField
@@ -84,8 +86,10 @@ const Settings = () => {
               onChange={(e) => setDeliveryCharges(e.target.value)}
               fullWidth
               margin="normal"
-              InputProps={{
-                startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+              slotProps={{
+                input: {
+                  startAdornment: <InputAdornment position="start">Rs.</InputAdornment>,
+                }
               }}
             />
             <TextField
@@ -95,14 +99,16 @@ const Settings = () => {
               onChange={(e) => setTaxPercentage(e.target.value)}
               fullWidth
               margin="normal"
-              InputProps={{
-                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+              slotProps={{
+                input: {
+                  endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                }
               }}
             />
           </Paper>
         </Grid>
 
-        <Grid item xs={12} display="flex" justifyContent="flex-end">
+        <Grid xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant="contained" size="large" onClick={handleSave} sx={{ px: 4, py: 1.25, fontWeight: 700 }}>
             Save Platform Settings
           </Button>

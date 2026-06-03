@@ -27,6 +27,9 @@ import {
   Stepper,
   Step,
   StepLabel,
+  List,
+  ListItem,
+  ListItemText,
 } from '@mui/material';
 import {
   Visibility as ViewIcon,
@@ -142,7 +145,7 @@ const Orders = () => {
       {/* Query Filters */}
       <Paper sx={{ p: 2, mb: 3, borderRadius: 2 }}>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={6} display="flex" gap={1.5} alignItems="center">
+          <Grid xs={12} md={6} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
             <SearchIcon color="action" />
             <TextField
               placeholder="Search orders by customer or ID..."
@@ -150,10 +153,10 @@ const Orders = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               fullWidth
-              InputProps={{ disableUnderline: true }}
+              slotProps={{ input: { disableUnderline: true } }}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid xs={12} md={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Filter by Status</InputLabel>
               <Select
@@ -266,7 +269,7 @@ const Orders = () => {
             <Grid container spacing={3}>
               {/* Stepper Timeline */}
               {selectedOrder.status !== 'CANCELLED' && selectedOrder.status !== 'REFUNDED' && (
-                <Grid item xs={12}>
+                <Grid xs={12}>
                   <Stepper activeStep={getStepActive(selectedOrder.status)} alternativeLabel sx={{ py: 2 }}>
                     {['Pending', 'Confirmed', 'Packed', 'Dispatched', 'Delivered'].map((label) => (
                       <Step key={label}>
@@ -279,7 +282,7 @@ const Orders = () => {
               )}
 
               {/* Left Column: Customer details */}
-              <Grid item xs={12} md={6}>
+              <Grid xs={12} md={6}>
                 <Typography variant="subtitle1" fontWeight="700" color="primary" gutterBottom>Customer Details</Typography>
                 <Typography variant="body2" fontWeight="600">{selectedOrder.user.name}</Typography>
                 <Typography variant="body2">Email: {selectedOrder.user.email}</Typography>
@@ -295,7 +298,7 @@ const Orders = () => {
               </Grid>
 
               {/* Right Column: Ordered Items List & Actions */}
-              <Grid item xs={12} md={6}>
+              <Grid xs={12} md={6}>
                 <Typography variant="subtitle1" fontWeight="700" color="primary" gutterBottom>Ordered Items</Typography>
                 <List dense>
                   {selectedOrder.items.map((item, index) => (
@@ -311,14 +314,14 @@ const Orders = () => {
                     </Box>
                   ))}
                 </List>
-                <Box display="flex" justifyContent="space-between" mt={2} mb={4}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, mb: 4 }}>
                   <Typography variant="subtitle1" fontWeight="700">Total Amount:</Typography>
                   <Typography variant="subtitle1" fontWeight="800" color="secondary.main">Rs. {selectedOrder.totalAmount}</Typography>
                 </Box>
 
                 {/* Status modifier */}
                 <Typography variant="subtitle1" fontWeight="700" gutterBottom>Modify Order State</Typography>
-                <Box display="flex" gap={2} sx={{ mt: 1 }}>
+                <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
                   <FormControl fullWidth size="small">
                     <Select
                       value={orderStatus}

@@ -85,7 +85,7 @@ const Inventory = () => {
 
       {/* Warning Highlights Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6}>
+        <Grid xs={12} sm={6}>
           <Paper sx={{ p: 3, display: 'flex', gap: 2, alignItems: 'center', bgcolor: 'warning.light', borderRadius: 3, color: '#000' }}>
             <AlertIcon fontSize="large" color="warning" />
             <Box>
@@ -94,7 +94,7 @@ const Inventory = () => {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={12} sm={6}>
+        <Grid xs={12} sm={6}>
           <Paper sx={{ p: 3, display: 'flex', gap: 2, alignItems: 'center', bgcolor: 'error.light', borderRadius: 3, color: '#000' }}>
             <AlertIcon fontSize="large" color="error" />
             <Box>

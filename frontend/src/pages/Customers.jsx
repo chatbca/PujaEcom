@@ -85,7 +85,7 @@ const Customers = () => {
             setPage(0);
           }}
           fullWidth
-          InputProps={{ disableUnderline: true }}
+          slotProps={{ input: { disableUnderline: true } }}
         />
       </Paper>
 
