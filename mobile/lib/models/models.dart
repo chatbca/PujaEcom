@@ -1,0 +1,479 @@
+
+// User Model
+class User {
+  final String id;
+  final String name;
+  final String? email;
+  final String? phone;
+  final String role;
+
+  User({
+    required this.id,
+    required this.name,
+    this.email,
+    this.phone,
+    required this.role,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      email: json['email'] as String?,
+      phone: json['phone'] as String?,
+      role: json['role'] as String? ?? 'USER',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'role': role,
+      };
+}
+
+// Address Model
+class Address {
+  final String id;
+  final String userId;
+  final String name;
+  final String phone;
+  final String streetAddress;
+  final String city;
+  final String state;
+  final String postalCode;
+  final String country;
+  final bool isDefault;
+
+  Address({
+    required this.id,
+    required this.userId,
+    required this.name,
+    required this.phone,
+    required this.streetAddress,
+    required this.city,
+    required this.state,
+    required this.postalCode,
+    required this.country,
+    required this.isDefault,
+  });
+
+  factory Address.fromJson(Map<String, dynamic> json) {
+    return Address(
+      id: json['id'] as String,
+      userId: json['userId'] as String,
+      name: json['name'] as String,
+      phone: json['phone'] as String,
+      streetAddress: json['streetAddress'] as String,
+      city: json['city'] as String,
+      state: json['state'] as String,
+      postalCode: json['postalCode'] as String,
+      country: json['country'] as String? ?? 'India',
+      isDefault: json['isDefault'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'userId': userId,
+        'name': name,
+        'phone': phone,
+        'streetAddress': streetAddress,
+        'city': city,
+        'state': state,
+        'postalCode': postalCode,
+        'country': country,
+        'isDefault': isDefault,
+      };
+}
+
+// Category Model
+class Category {
+  final String id;
+  final String name;
+  final String slug;
+  final String? description;
+  final String? image;
+
+  Category({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.description,
+    this.image,
+  });
+
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      slug: json['slug'] as String,
+      description: json['description'] as String?,
+      image: json['image'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'slug': slug,
+        'description': description,
+        'image': image,
+      };
+}
+
+// Product Image Model
+class ProductImage {
+  final String id;
+  final String productId;
+  final String url;
+  final bool isPrimary;
+
+  ProductImage({
+    required this.id,
+    required this.productId,
+    required this.url,
+    required this.isPrimary,
+  });
+
+  factory ProductImage.fromJson(Map<String, dynamic> json) {
+    return ProductImage(
+      id: json['id'] as String,
+      productId: json['productId'] as String,
+      url: json['url'] as String,
+      isPrimary: json['isPrimary'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'productId': productId,
+        'url': url,
+        'isPrimary': isPrimary,
+      };
+}
+
+// Product Model
+class Product {
+  final String id;
+  final String name;
+  final String slug;
+  final String description;
+  final double price;
+  final double? compareAtPrice;
+  final int stock;
+  final String categoryId;
+  final bool isFeatured;
+  final bool isAvailable;
+  final List<ProductImage> images;
+
+  Product({
+    required this.id,
+    required this.name,
+    required this.slug,
+    required this.description,
+    required this.price,
+    this.compareAtPrice,
+    required this.stock,
+    required this.categoryId,
+    required this.isFeatured,
+    required this.isAvailable,
+    required this.images,
+  });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    var imagesList = json['images'] as List? ?? [];
+    List<ProductImage> parsedImages =
+        imagesList.map((img) => ProductImage.fromJson(img)).toList();
+
+    return Product(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      slug: json['slug'] as String,
+      description: json['description'] as String? ?? '',
+      price: double.tryParse(json['price'].toString()) ?? 0.0,
+      compareAtPrice: json['compareAtPrice'] != null
+          ? double.tryParse(json['compareAtPrice'].toString())
+          : null,
+      stock: json['stock'] as int? ?? 0,
+      categoryId: json['categoryId'] as String? ?? '',
+      isFeatured: json['isFeatured'] as bool? ?? false,
+      isAvailable: json['isAvailable'] as bool? ?? true,
+      images: parsedImages,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'slug': slug,
+        'description': description,
+        'price': price,
+        'compareAtPrice': compareAtPrice,
+        'stock': stock,
+        'categoryId': categoryId,
+        'isFeatured': isFeatured,
+        'isAvailable': isAvailable,
+        'images': images.map((img) => img.toJson()).toList(),
+      };
+}
+
+// Puja Bucket Item Model (Items inside the template bucket)
+class PujaBucketItem {
+  final String id;
+  final String pujaBucketId;
+  final String productId;
+  final int quantity;
+  final Product? product;
+
+  PujaBucketItem({
+    required this.id,
+    required this.pujaBucketId,
+    required this.productId,
+    required this.quantity,
+    this.product,
+  });
+
+  factory PujaBucketItem.fromJson(Map<String, dynamic> json) {
+    return PujaBucketItem(
+      id: json['id'] as String,
+      pujaBucketId: json['pujaBucketId'] as String,
+      productId: json['productId'] as String,
+      quantity: json['quantity'] as int? ?? 1,
+      product: json['product'] != null
+          ? Product.fromJson(json['product'])
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'pujaBucketId': pujaBucketId,
+        'productId': productId,
+        'quantity': quantity,
+        'product': product?.toJson(),
+      };
+}
+
+// Puja Bucket Model (Puja Kit template)
+class PujaBucket {
+  final String id;
+  final String name;
+  final String description;
+  final double price;
+  final String? image;
+  final List<PujaBucketItem> items;
+
+  PujaBucket({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.price,
+    this.image,
+    required this.items,
+  });
+
+  factory PujaBucket.fromJson(Map<String, dynamic> json) {
+    var itemsList = json['items'] as List? ?? [];
+    List<PujaBucketItem> parsedItems =
+        itemsList.map((item) => PujaBucketItem.fromJson(item)).toList();
+
+    return PujaBucket(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String? ?? '',
+      price: double.tryParse(json['price'].toString()) ?? 0.0,
+      image: json['image'] as String?,
+      items: parsedItems,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'price': price,
+        'image': image,
+        'items': items.map((item) => item.toJson()).toList(),
+      };
+}
+
+// Cart Item Model
+class CartItem {
+  final String id;
+  final String cartId;
+  final String? productId;
+  final String? pujaBucketId;
+  final int quantity;
+  final Product? product;
+  final PujaBucket? pujaBucket;
+
+  CartItem({
+    required this.id,
+    required this.cartId,
+    this.productId,
+    this.pujaBucketId,
+    required this.quantity,
+    this.product,
+    this.pujaBucket,
+  });
+
+  factory CartItem.fromJson(Map<String, dynamic> json) {
+    return CartItem(
+      id: json['id'] as String,
+      cartId: json['cartId'] as String,
+      productId: json['productId'] as String?,
+      pujaBucketId: json['pujaBucketId'] as String?,
+      quantity: json['quantity'] as int? ?? 1,
+      product: json['product'] != null ? Product.fromJson(json['product']) : null,
+      pujaBucket: json['pujaBucket'] != null
+          ? PujaBucket.fromJson(json['pujaBucket'])
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'cartId': cartId,
+        'productId': productId,
+        'pujaBucketId': pujaBucketId,
+        'quantity': quantity,
+        'product': product?.toJson(),
+        'pujaBucket': pujaBucket?.toJson(),
+      };
+}
+
+// Cart Model
+class Cart {
+  final String id;
+  final String? userId;
+  final List<CartItem> items;
+
+  Cart({
+    required this.id,
+    this.userId,
+    required this.items,
+  });
+
+  factory Cart.fromJson(Map<String, dynamic> json) {
+    var itemsList = json['items'] as List? ?? [];
+    List<CartItem> parsedItems =
+        itemsList.map((item) => CartItem.fromJson(item)).toList();
+
+    return Cart(
+      id: json['id'] as String,
+      userId: json['userId'] as String?,
+      items: parsedItems,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'userId': userId,
+        'items': items.map((item) => item.toJson()).toList(),
+      };
+}
+
+// Order Item Model
+class OrderItem {
+  final String id;
+  final String orderId;
+  final String? productId;
+  final String? pujaBucketId;
+  final int quantity;
+  final double price;
+  final Product? product;
+  final PujaBucket? pujaBucket;
+
+  OrderItem({
+    required this.id,
+    required this.orderId,
+    this.productId,
+    this.pujaBucketId,
+    required this.quantity,
+    required this.price,
+    this.product,
+    this.pujaBucket,
+  });
+
+  factory OrderItem.fromJson(Map<String, dynamic> json) {
+    return OrderItem(
+      id: json['id'] as String,
+      orderId: json['orderId'] as String,
+      productId: json['productId'] as String?,
+      pujaBucketId: json['pujaBucketId'] as String?,
+      quantity: json['quantity'] as int? ?? 1,
+      price: double.tryParse(json['price'].toString()) ?? 0.0,
+      product: json['product'] != null ? Product.fromJson(json['product']) : null,
+      pujaBucket: json['pujaBucket'] != null
+          ? PujaBucket.fromJson(json['pujaBucket'])
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'orderId': orderId,
+        'productId': productId,
+        'pujaBucketId': pujaBucketId,
+        'quantity': quantity,
+        'price': price,
+        'product': product?.toJson(),
+        'pujaBucket': pujaBucket?.toJson(),
+      };
+}
+
+// Order Model
+class Order {
+  final String id;
+  final String userId;
+  final String addressId;
+  final double totalAmount;
+  final String status; // PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+  final List<OrderItem> items;
+  final Address? address;
+  final DateTime createdAt;
+
+  Order({
+    required this.id,
+    required this.userId,
+    required this.addressId,
+    required this.totalAmount,
+    required this.status,
+    required this.items,
+    this.address,
+    required this.createdAt,
+  });
+
+  factory Order.fromJson(Map<String, dynamic> json) {
+    var itemsList = json['items'] as List? ?? [];
+    List<OrderItem> parsedItems =
+        itemsList.map((item) => OrderItem.fromJson(item)).toList();
+
+    return Order(
+      id: json['id'] as String,
+      userId: json['userId'] as String,
+      addressId: json['addressId'] as String,
+      totalAmount: double.tryParse(json['totalAmount'].toString()) ?? 0.0,
+      status: json['status'] as String? ?? 'PENDING',
+      items: parsedItems,
+      address: json['address'] != null ? Address.fromJson(json['address']) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'] as String)
+          : DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'userId': userId,
+        'addressId': addressId,
+        'totalAmount': totalAmount,
+        'status': status,
+        'items': items.map((item) => item.toJson()).toList(),
+        'address': address?.toJson(),
+        'createdAt': createdAt.toIso8601String(),
+      };
+}
