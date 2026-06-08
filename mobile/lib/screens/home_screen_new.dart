@@ -24,7 +24,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
   final TextEditingController _searchController = TextEditingController();
 
   @override

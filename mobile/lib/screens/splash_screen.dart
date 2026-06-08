@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
-import 'login_screen.dart';
 import 'landing_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 

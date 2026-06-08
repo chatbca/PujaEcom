@@ -84,19 +84,37 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
             right: 0,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              gap: 8,
               children: List.generate(
                 pages.length,
-                (index) => Container(
-                  width: index == _currentPage ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    color: index == _currentPage
-                        ? pages[_currentPage].color
-                        : pages[_currentPage].color.withOpacity(0.3),
-                  ),
-                ),
+                (index) {
+                  if (index > 0) {
+                    return Row(
+                      children: [
+                        const SizedBox(width: 8),
+                        Container(
+                          width: index == _currentPage ? 24 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: index == _currentPage
+                                ? pages[_currentPage].color
+                                : pages[_currentPage].color.withValues(alpha: 0.3),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  return Container(
+                    width: index == _currentPage ? 24 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      color: index == _currentPage
+                          ? pages[_currentPage].color
+                          : pages[_currentPage].color.withValues(alpha: 0.3),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -107,9 +125,8 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
             left: 20,
             right: 20,
             child: Row(
-              gap: 12,
               children: [
-                if (_currentPage > 0)
+                if (_currentPage > 0) ...[
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () {
@@ -137,6 +154,8 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
@@ -183,7 +202,7 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
           end: Alignment.bottomRight,
           colors: [
             page.backgroundColor,
-            page.backgroundColor.withOpacity(0.7),
+            page.backgroundColor.withValues(alpha: 0.7),
           ],
         ),
       ),
@@ -196,9 +215,9 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   width: 2,
                 ),
               ),
@@ -232,7 +251,7 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
                       height: 1.6,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       letterSpacing: 0.2,
                     ),
                     textAlign: TextAlign.center,

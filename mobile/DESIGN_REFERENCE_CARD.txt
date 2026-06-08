@@ -1,0 +1,231 @@
+﻿╔════════════════════════════════════════════════════════════════════════════╗
+║                    SACRED HERITAGE FLUTTER UI DESIGN                       ║
+║                         DESIGN REFERENCE CARD                              ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📱 LANDING PAGE FLOW
+═══════════════════════════════════════════════════════════════════════════
+
+   ┌────────────────────────────────────────────────────────────────┐
+   │                                                                │
+   │                           🕉️                                  │
+   │                    (Om Symbol + Border)                       │
+   │                                                                │
+   │                   Sacred Heritage                             │
+   │                  (EB Garamond 48px Bold)                      │
+   │                                                                │
+   │                 Embrace the Divine                            │
+   │              (Small caps, letter spaced)                      │
+   │                                                                │
+   ├────────────────────────────────────────────────────────────────┤
+   │                                                                │
+   │   ╭──────────────────────────────────────────────────────╮   │
+   │   │                                                      │   │
+   │   │              ✨                                      │   │
+   │   │                                                      │   │
+   │   │         Discover Divine                             │   │
+   │   │         Puja Packages                               │   │
+   │   │                                                      │   │
+   │   │     (Royal Maroon Gradient Background)              │   │
+   │   │     (Mandala Pattern Overlay - 10% opacity)         │   │
+   │   │                                                      │   │
+   │   ╰──────────────────────────────────────────────────────╯   │
+   │                                                                │
+   ├────────────────────────────────────────────────────────────────┤
+   │                         FEATURE CARDS                         │
+   │                                                                │
+   │   • 🙏 Authentic Pujas (Lotus Pink Accent)                   │
+   │   • 🕯️  Premium Quality (Saffron Rust Accent)                │
+   │   • 🌸 Fast Delivery (Deep Gold Accent)                      │
+   │                                                                │
+   ├────────────────────────────────────────────────────────────────┤
+   │                                                                │
+   │   ┌──────────────────────────────────────────────────────┐   │
+   │   │  Explore Puja Kits        →                          │   │
+   │   │  (Royal Maroon, Elevated)                            │   │
+   │   └──────────────────────────────────────────────────────┘   │
+   │                                                                │
+   │   ┌──────────────────────────────────────────────────────┐   │
+   │   │  Browse Collections                                  │   │
+   │   │  (Deep Gold Outlined)                                │   │
+   │   └──────────────────────────────────────────────────────┘   │
+   │                                                                │
+   │  "In every ritual lies the heart of devotion"                │
+   │              (Italic Quote)                                  │
+   │                                                                │
+   └────────────────────────────────────────────────────────────────┘
+
+🎨 COLOR PALETTE
+═══════════════════════════════════════════════════════════════════════════
+
+   ┌─────────────────────────────────────────────────────────┐
+   │ PRIMARY COLORS                                          │
+   ├─────────────────────────────────────────────────────────┤
+   │ █ Royal Maroon      #7B1E3A  (Main UI, Text, Buttons)  │
+   │ █ Deep Gold         #735C00  (Accents, Secondary)      │
+   │ █ Primary Gold      #D4AF37  (Highlights, Luxury)      │
+   ├─────────────────────────────────────────────────────────┤
+   │ SECONDARY COLORS                                        │
+   ├─────────────────────────────────────────────────────────┤
+   │ █ Lotus Pink        #A03B56  (Feature accents)         │
+   │ █ Saffron Rust      #E67E22  (Badges, Highlights)      │
+   │ █ Lotus Pink Light  #FF93AA  (Light overlays)          │
+   ├─────────────────────────────────────────────────────────┤
+   │ NEUTRAL COLORS                                          │
+   ├─────────────────────────────────────────────────────────┤
+   │ █ Ivory Background  #FFFDF8  (Main background)         │
+   │ █ Surface Dim       #DBDAD5  (Secondary background)    │
+   │ █ Temple Indigo     #1B1C19  (Dark text)               │
+   │ █ Outline           #7F7663  (Secondary text)          │
+   └─────────────────────────────────────────────────────────┘
+
+📚 TYPOGRAPHY SYSTEM
+═══════════════════════════════════════════════════════════════════════════
+
+   Display Large     (48px)  EB Garamond  Weight 600  Royal Maroon
+                             Letter-spacing: -0.5px
+                             Line-height: 1.1
+
+   Headline Large    (32px)  EB Garamond  Weight 500  Royal Maroon
+   Headline Medium   (24px)  EB Garamond  Weight 500  Royal Maroon
+
+   Body Large        (18px)  Inter        Weight 400  Temple Indigo
+   Body Medium       (16px)  Inter        Weight 400  Temple Indigo
+
+   Label Large       (14px)  Inter        Weight 600  Deep Gold
+   Label Medium      (12px)  Inter        Weight 500  Outline
+
+✨ ANIMATION TIMINGS
+═══════════════════════════════════════════════════════════════════════════
+
+   Fade Animation
+   ├─ Duration: 1500ms
+   ├─ Curve: EaseInOutQuad
+   ├─ Start: 0%
+   └─ End: 100%
+
+   Slide Animation
+   ├─ Duration: 1200ms
+   ├─ Delay: 300ms
+   ├─ Curve: EaseOutQuad
+   ├─ Offset: (0, 0.3) → (0, 0)
+   └─ Applied to: Hero, Cards, Buttons
+
+🎯 COMPONENT SPACING
+═══════════════════════════════════════════════════════════════════════════
+
+   8px   = 1 unit
+   16px  = 2 units (Default padding)
+   24px  = 3 units (Section gaps)
+   32px  = 4 units (Large spacing)
+
+   Button Height:      56px
+   Icon Size:          24-48px
+   Border Radius:      12-16px
+   Card Padding:       16px (all sides)
+   Horizontal Padding: 16px (mobile), 24px (tablet)
+
+🔧 COMPONENT GUIDE
+═══════════════════════════════════════════════════════════════════════════
+
+   SacredButton
+   ├─ Primary: Filled, Royal Maroon, white text
+   ├─ Secondary: Outlined, Deep Gold border & text
+   └─ States: Normal, Hover, Pressed, Disabled, Loading
+
+   SpiritualCard
+   ├─ Icon: 56x56 circle with gradient
+   ├─ Title: 14px Inter, 600 weight
+   ├─ Description: 12px Inter, 400 weight
+   └─ Border: Accent color, 1.5px, 30% opacity
+
+   MandalaBanner
+   ├─ Height: 200px
+   ├─ Gradient: Top-left to bottom-right
+   ├─ Pattern: Concentric circles overlay
+   └─ Content: Icon (48px) + Title + Subtitle
+
+   ProductShowcaseCard
+   ├─ Aspect Ratio: 0.75
+   ├─ Image Area: Flex 3 (emoji/icon)
+   ├─ Info Area: Flex 2 (title, price)
+   └─ Badge: "Featured" (top-right)
+
+🎁 WHATS BEEN CREATED
+═══════════════════════════════════════════════════════════════════════════
+
+   SCREENS (Dart Files)
+   ✓ landing_page.dart              - Welcome screen with animations
+   ✓ onboarding_carousel.dart       - 4-page onboarding flow
+   ✓ splash_screen.dart (Updated)   - Landing page navigation
+   ✓ home_screen_new.dart           - Enhanced home with components
+
+   COMPONENTS (Reusable)
+   ✓ SacredButton                   - Custom spiritual button
+   ✓ SpiritualCard                  - Info card component
+   ✓ SacredHeaderSection            - Header with symbol
+   ✓ ProductShowcaseCard            - Product grid item
+   ✓ MandalaBanner                  - Promotional banner
+
+   DOCUMENTATION
+   ✓ DESIGN_GUIDE.md                - Complete design system
+   ✓ UI_MOCKUPS.md                  - Wireframes & specs
+   ✓ IMPLEMENTATION_SUMMARY.md      - Quick reference
+
+🚀 QUICK START
+═══════════════════════════════════════════════════════════════════════════
+
+   1. Import components
+      import '../widgets/design_system.dart';
+
+   2. Use in your screens
+      SacredButton(
+        label: 'Explore',
+        onPressed: () {},
+      )
+
+   3. Navigate to landing page
+      Navigator.push(context, MaterialPageRoute(
+        builder: (_) => const LandingPage(),
+      ))
+
+   4. Update main.dart navigation
+      final nextScreen = isLoggedIn 
+        ? const HomeScreen() 
+        : const LandingPage();
+
+✅ INTEGRATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════
+
+   [ ] Copy landing_page.dart to screens/
+   [ ] Copy onboarding_carousel.dart to screens/
+   [ ] Copy design_system.dart to widgets/
+   [ ] Update splash_screen.dart with new logic
+   [ ] Test on physical devices
+   [ ] Verify all animations run smoothly
+   [ ] Check color contrast on screen
+   [ ] Update main.dart navigation flow
+   [ ] Run flutter pub get
+   [ ] Deploy to test branch
+
+📖 DOCUMENTATION LOCATIONS
+═══════════════════════════════════════════════════════════════════════════
+
+   mobile/DESIGN_GUIDE.md
+   → Complete design system specifications
+   → Component details & usage patterns
+   → Accessibility guidelines
+
+   mobile/UI_MOCKUPS.md
+   → ASCII layout wireframes
+   → Responsive design specs
+   → Spacing & color applications
+
+   mobile/IMPLEMENTATION_SUMMARY.md
+   → Quick start guide
+   → Component examples
+   → Customization points
+
+═════════════════════════════════════════════════════════════════════════════
+                    Ready for Production Integration! ✨
+═════════════════════════════════════════════════════════════════════════════
