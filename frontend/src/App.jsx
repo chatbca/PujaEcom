@@ -5,12 +5,12 @@ import { createCustomTheme } from './theme/theme';
 import { useAuthStore } from './store/authStore';
 import { useUiStore } from './store/uiStore';
 import AppRoutes from './routes/AppRoutes';
+import './i18n/index';
 
 function App() {
   const { checkAuth } = useAuthStore();
   const { mode } = useUiStore();
 
-  // Restore authenticated session on mount
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);

@@ -1,426 +1,358 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Box,
-  Typography,
-  Button,
-  Paper,
-  Grid,
-  Card,
-  CardMedia,
-  CardContent,
-  CardActions,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Alert,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  Divider,
+  Box, Typography, Button, Grid, TextField, InputAdornment,
+  IconButton, Chip, Divider, Alert, Snackbar, Dialog,
+  DialogTitle, DialogContent, DialogActions, Slider, CircularProgress,
+  List, ListItem, ListItemText, MenuItem,
 } from '@mui/material';
-import { Add as AddIcon, Edit as EditIcon, Delete as DeleteIcon, HighlightOff as RemoveIcon } from '@mui/icons-material';
+import {
+  Add, Delete, Search, Save, ShoppingBag, Spa as SpaIcon, Edit as EditIcon,
+} from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import api from '../services/api';
+import PageHeader from '../components/PageHeader';
+import ClayCard from '../components/ClayCard';
+import { CLAY } from '../theme/theme';
 
 const PujaKits = () => {
-  const [kits, setKits] = useState([]);
+  const { t } = useTranslation();
+  const [kits, setKits]         = useState([]);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loading, setLoading]   = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing]   = useState(null);
+  const [saving, setSaving]     = useState(false);
+  const [snack, setSnack]       = useState({ open: false, msg: '', severity: 'success' });
 
-  // Dialog state
-  const [openDialog, setOpenDialog] = useState(false);
-  const [selectedKit, setSelectedKit] = useState(null);
+  // Kit form state
+  const [kitName, setKitName]       = useState('');
+  const [kitDesc, setKitDesc]       = useState('');
+  const [kitImage, setKitImage]     = useState('');
+  const [discount, setDiscount]     = useState(10);
+  const [items, setItems]           = useState([]);
+  const [productSearch, setProductSearch] = useState('');
+  const [filteredProducts, setFilteredProducts] = useState([]);
 
-  // Form states
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [discountPercentage, setDiscountPercentage] = useState(10);
-  const [image, setImage] = useState('');
-  const [selectedItems, setSelectedItems] = useState([]); // [{ productId, quantity, price, name }]
+  useEffect(() => {
+    loadData();
+  }, []);
 
-  // Add Item to Kit state stubs
-  const [currentProductId, setCurrentProductId] = useState('');
-  const [currentQuantity, setCurrentQuantity] = useState(1);
+  useEffect(() => {
+    if (productSearch.trim()) {
+      setFilteredProducts(products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())));
+    } else {
+      setFilteredProducts([]);
+    }
+  }, [productSearch, products]);
 
-  const fetchKitsAndProducts = async () => {
+  const loadData = async () => {
     setLoading(true);
-    setError('');
     try {
-      const prodRes = await api.get('/products?limit=100').catch(() => ({
-        data: { data: { products: [
-          { id: '1', name: 'Handcrafted Brass Puja Thali', price: 650.00 },
-          { id: '2', name: 'Natural Sandalwood Sticks', price: 150.00 },
-        ] } }
-      }));
-      setProducts(prodRes.data.data.products);
-
-      const bucketRes = await api.get('/puja-buckets');
-      setKits(bucketRes.data.data.pujaBuckets);
-    } catch (err) {
-      console.warn('API error, using mock kits', err);
-      const mockKits = [
-        {
-          id: '1',
-          name: 'Daily Worship Kit',
-          description: 'Essential items for everyday worship rituals',
-          price: 720.00,
-          originalPrice: 800.00,
-          savings: 80.00,
-          image: 'https://images.unsplash.com/photo-1561571994-3c61c554181a?w=400',
-          items: [
-            { id: 'item1', quantity: 1, product: { name: 'Handcrafted Brass Puja Thali', price: 650.00 } },
-            { id: 'item2', quantity: 1, product: { name: 'Natural Sandalwood Sticks', price: 150.00 } },
-          ],
-        },
-      ];
-      setKits(mockKits);
+      const [kitRes, prodRes] = await Promise.all([
+        api.get('/puja-buckets').catch(() => ({ data: { data: { pujaBuckets: [] } } })),
+        api.get('/products?limit=100').catch(() => ({ data: { data: { products: [] } } })),
+      ]);
+      setKits(kitRes.data.data?.pujaBuckets || []);
+      setProducts(prodRes.data.data?.products || []);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchKitsAndProducts();
-  }, []);
+  const calcTotals = () => {
+    const orig = items.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+    const savings = orig * (discount / 100);
+    return { orig: orig.toFixed(2), savings: savings.toFixed(2), final: (orig - savings).toFixed(2) };
+  };
+  const totals = calcTotals();
 
-  const handleOpenCreate = () => {
-    setSelectedKit(null);
-    setName('');
-    setDescription('');
-    setDiscountPercentage(10);
-    setImage('');
-    setSelectedItems([]);
-    setOpenDialog(true);
+  const openCreate = () => {
+    setEditing(null); setKitName(''); setKitDesc(''); setKitImage(''); setDiscount(10); setItems([]);
+    setDialogOpen(true);
   };
 
-  const handleOpenEdit = (kit) => {
-    setSelectedKit(kit);
-    setName(kit.name);
-    setDescription(kit.description);
-    // Stored price in DB, reconstruct discount from originalPrice
-    const orig = kit.originalPrice || 800;
-    const finalPrice = kit.price || 720;
-    const disc = Math.round(((orig - finalPrice) / orig) * 100);
-    setDiscountPercentage(disc || 10);
-    setImage(kit.image || '');
-    
-    // Map items from database format
-    const itemsMapped = kit.items.map((i) => ({
-      productId: i.productId || i.product.id || '1',
-      name: i.product.name,
-      price: parseFloat(i.product.price),
-      quantity: i.quantity,
-    }));
-    setSelectedItems(itemsMapped);
-    setOpenDialog(true);
+  const openEdit = (kit) => {
+    setEditing(kit);
+    setKitName(kit.name); setKitDesc(kit.description || ''); setKitImage(kit.image || '');
+    const orig = kit.originalPrice || kit.price || 0;
+    const final = kit.price || 0;
+    setDiscount(orig > 0 ? Math.round(((orig - final) / orig) * 100) : 10);
+    setItems((kit.items || []).map(i => ({ productId: i.productId || i.product?.id, name: i.product?.name, price: Number(i.product?.price || 0), qty: i.quantity })));
+    setDialogOpen(true);
   };
 
-  const handleAddItem = () => {
-    if (!currentProductId) return;
-    const productObj = products.find((p) => p.id === currentProductId);
-    if (!productObj) return;
-
-    // Check if already selected
-    const existing = selectedItems.find((item) => item.productId === currentProductId);
+  const addProduct = (p) => {
+    const existing = items.find(i => i.productId === p.id);
     if (existing) {
-      setSelectedItems(
-        selectedItems.map((item) =>
-          item.productId === currentProductId
-            ? { ...item, quantity: item.quantity + parseInt(currentQuantity, 10) }
-            : item
-        )
-      );
+      setItems(items.map(i => i.productId === p.id ? { ...i, qty: i.qty + 1 } : i));
     } else {
-      setSelectedItems([
-        ...selectedItems,
-        {
-          productId: currentProductId,
-          name: productObj.name,
-          price: parseFloat(productObj.price),
-          quantity: parseInt(currentQuantity, 10),
-        },
-      ]);
+      setItems([...items, { productId: p.id, name: p.name, price: Number(p.sellingPrice || p.price), qty: 1 }]);
     }
-
-    setCurrentProductId('');
-    setCurrentQuantity(1);
+    setProductSearch('');
+    setFilteredProducts([]);
   };
 
-  const handleRemoveItem = (productId) => {
-    setSelectedItems(selectedItems.filter((item) => item.productId !== productId));
+  const updateQty = (productId, qty) => {
+    if (qty < 1) return;
+    setItems(items.map(i => i.productId === productId ? { ...i, qty } : i));
   };
 
-  // Dynamic pricing calculation helper
-  const calculateTotals = () => {
-    const originalPrice = selectedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
-    const discountAmount = originalPrice * (discountPercentage / 100);
-    const finalPrice = originalPrice - discountAmount;
-    const savings = originalPrice - finalPrice;
+  const removeItem = (productId) => setItems(items.filter(i => i.productId !== productId));
 
-    return {
-      originalPrice: originalPrice.toFixed(2),
-      finalPrice: finalPrice.toFixed(2),
-      savings: savings.toFixed(2),
-    };
-  };
-
-  const totals = calculateTotals();
-
-  const handleSaveKit = async () => {
-    setError('');
-    if (selectedItems.length === 0) {
-      setError('A kit must contain at least 1 product');
+  const saveKit = async () => {
+    if (!kitName || items.length === 0) {
+      setSnack({ open: true, msg: 'Kit name and at least 1 item required', severity: 'error' });
       return;
     }
-
-    const payload = {
-      name,
-      description,
-      discountPercentage,
-      image: image || undefined,
-      items: selectedItems.map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-      })),
-    };
-
+    setSaving(true);
     try {
-      if (selectedKit) {
-        await api.put(`/puja-buckets/${selectedKit.id}`, payload);
+      const payload = {
+        name: kitName, description: kitDesc, discountPercentage: discount,
+        image: kitImage || undefined,
+        items: items.map(i => ({ productId: i.productId, quantity: i.qty })),
+      };
+      if (editing) {
+        await api.put(`/puja-buckets/${editing.id}`, payload);
       } else {
         await api.post('/puja-buckets', payload);
       }
-      fetchKitsAndProducts();
-      setOpenDialog(false);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to save kit.');
+      setSnack({ open: true, msg: editing ? 'Kit updated!' : 'Kit created!', severity: 'success' });
+      setDialogOpen(false);
+      loadData();
+    } catch (e) {
+      setSnack({ open: true, msg: e.response?.data?.message || 'Error saving kit', severity: 'error' });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleDeleteKit = async (id) => {
-    if (window.confirm('Are you sure you want to delete this Puja Kit?')) {
-      try {
-        await api.delete(`/puja-buckets/${id}`);
-        fetchKitsAndProducts();
-      } catch (err) {
-        alert('Failed to delete Puja Kit.');
-      }
-    }
+  const deleteKit = async (id) => {
+    if (!window.confirm('Delete this kit?')) return;
+    await api.delete(`/puja-buckets/${id}`).catch(() => {});
+    loadData();
   };
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h3" fontWeight="800">
-          Puja Kit (Bucket) Customizer
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleOpenCreate}
-          sx={{ fontWeight: 600 }}
-        >
-          Customize Kit
-        </Button>
-      </Box>
+      <PageHeader
+        title={t('pujaKits.subtitle')}
+        subtitle={t('pujaKits.title')}
+        icon={<SpaIcon />}
+        actions={
+          <Button variant="contained" startIcon={<Add />} onClick={openCreate}>
+            {t('pujaKits.newKit')}
+          </Button>
+        }
+      />
 
-      {/* Grid of kits */}
-      <Grid container spacing={3}>
-        {kits.map((kit) => (
-          <Grid xs={12} md={6} lg={4} key={kit.id}>
-            <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3 }}>
-              <CardMedia
-                component="img"
-                height="160"
-                image={kit.image || 'https://images.unsplash.com/photo-1561571994-3c61c554181a?w=400'}
-                alt={kit.name}
-              />
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Typography gutterBottom variant="h4" fontWeight="700">
-                  {kit.name}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" paragraph>
-                  {kit.description}
-                </Typography>
-                <Divider sx={{ my: 1.5 }} />
-                
-                {/* Product breakdown list */}
-                <Typography variant="subtitle2" color="primary" sx={{ mb: 1, fontWeight: 700 }}>
-                  Included Items:
-                </Typography>
-                <List dense>
-                  {kit.items.map((i, idx) => (
-                    <ListItem key={idx} sx={{ p: 0 }}>
-                      <ListItemText>
-                        <Typography sx={{ fontSize: '0.8rem' }}>
-                          • {i.product.name}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
-                          Qty: {i.quantity} x Rs. {i.product.price}
-                        </Typography>
-                      </ListItemText>
-                    </ListItem>
-                  ))}
-                </List>
-                
-                <Divider sx={{ my: 1.5 }} />
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="caption" sx={{ textDecoration: 'line-through', color: 'text.secondary' }}>
-                    MRP: Rs. {kit.originalPrice || kit.price}
-                  </Typography>
-                  <Typography variant="h5" color="secondary.main" fontWeight="800">
-                    Selling: Rs. {kit.price}
-                  </Typography>
-                </Box>
-              </CardContent>
-              <CardActions sx={{ justifyContent: 'flex-end', px: 2, pb: 2 }}>
-                <IconButton onClick={() => handleOpenEdit(kit)} color="primary"><EditIcon fontSize="small" /></IconButton>
-                <IconButton onClick={() => handleDeleteKit(kit.id)} color="error"><DeleteIcon fontSize="small" /></IconButton>
-              </CardActions>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      {/* Puja Kit Creator dialog */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          {selectedKit ? 'Edit Custom Puja Kit' : 'Design Custom Puja Kit'}
-        </DialogTitle>
-        <DialogContent dividers>
-          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-          <Grid container spacing={3}>
-            {/* Left Inputs */}
-            <Grid xs={12} md={6}>
-              <TextField
-                label="Kit Name"
-                fullWidth
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                margin="normal"
-              />
-              <TextField
-                label="Description"
-                fullWidth
-                multiline
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                margin="normal"
-              />
-              <TextField
-                label="Banner Image URL"
-                fullWidth
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                margin="normal"
-              />
-              
-              <TextField
-                label="Bundle Discount Percentage"
-                type="number"
-                fullWidth
-                value={discountPercentage}
-                onChange={(e) => setDiscountPercentage(e.target.value)}
-                margin="normal"
-                slotProps={{
-                  input: {
-                    endAdornment: <Typography>% Off</Typography>,
-                  }
-                }}
-              />
-            </Grid>
-
-            {/* Right Items Selector */}
-            <Grid xs={12} md={6}>
-              <Typography variant="h5" sx={{ mb: 2, fontWeight: 700 }}>Select Kit Items</Typography>
-              <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', mb: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Product</InputLabel>
-                  <Select
-                    value={currentProductId}
-                    onChange={(e) => setCurrentProductId(e.target.value)}
-                    label="Product"
-                  >
-                    {products.map((p) => (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.name} (Rs. {p.price})
-                      </MenuItem>
+      <Grid container spacing={2.5}>
+        {loading
+          ? Array(3).fill(0).map((_, i) => (
+              <Grid key={i} size={{ xs: 12, md: 6, lg: 4 }}>
+                <ClayCard sx={{ p: 0, height: 380 }}>
+                  <Box sx={{ height: 160, bgcolor: `${CLAY.gold}10` }} />
+                  <Box sx={{ p: 2.5 }}>
+                    {Array(3).fill(0).map((_, j) => (
+                      <Box key={j} sx={{ height: 16, bgcolor: `${CLAY.gold}15`, borderRadius: 1, mb: 1 }} />
                     ))}
-                  </Select>
-                </FormControl>
-                
-                <TextField
-                  type="number"
-                  label="Qty"
-                  value={currentQuantity}
-                  onChange={(e) => setCurrentQuantity(e.target.value)}
-                  sx={{ width: 80 }}
-                  size="small"
-                />
+                  </Box>
+                </ClayCard>
+              </Grid>
+            ))
+          : kits.map((kit) => {
+              const orig = Number(kit.originalPrice || kit.price || 0);
+              const final = Number(kit.price || 0);
+              const pct = orig > 0 ? Math.round(((orig - final) / orig) * 100) : 0;
+              return (
+                <Grid key={kit.id} size={{ xs: 12, md: 6, lg: 4 }}>
+                  <ClayCard sx={{ overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <Box sx={{ height: 160, bgcolor: `${CLAY.gold}08`, position: 'relative', overflow: 'hidden' }}>
+                      {kit.image
+                        ? <img src={kit.image} alt={kit.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        : <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}><SpaIcon sx={{ fontSize: 56, color: CLAY.gold }} /></Box>}
+                      {pct > 0 && (
+                        <Chip label={`${pct}% OFF`} size="small" sx={{
+                          position: 'absolute', top: 12, right: 12,
+                          bgcolor: '#27AE60', color: '#fff', fontWeight: 800, borderRadius: '8px',
+                        }} />
+                      )}
+                    </Box>
+                    <Box sx={{ p: 2.5, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                      <Typography variant="h5" fontWeight={700} sx={{ color: CLAY.maroon, mb: 0.5 }}>{kit.name}</Typography>
+                      {kit.description && (
+                        <Typography variant="caption" sx={{ color: CLAY.warmGrey, display: 'block', mb: 1.5 }} noWrap>{kit.description}</Typography>
+                      )}
 
-                <Button variant="outlined" onClick={handleAddItem} sx={{ fontWeight: 600 }}>
-                  Add
-                </Button>
-              </Box>
+                      {/* Items list */}
+                      <Box sx={{ flex: 1, mb: 1.5 }}>
+                        {(kit.items || []).slice(0, 4).map((item, i) => (
+                          <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.5, borderBottom: `1px solid ${CLAY.divider}` }}>
+                            <Typography variant="caption" sx={{ color: CLAY.charcoal || '#231F20', fontWeight: 500 }} noWrap>{item.product?.name}</Typography>
+                            <Typography variant="caption" sx={{ color: CLAY.warmGrey, flexShrink: 0, ml: 1 }}>×{item.quantity}</Typography>
+                          </Box>
+                        ))}
+                        {kit.items?.length > 4 && (
+                          <Typography variant="caption" sx={{ color: CLAY.gold, fontWeight: 600 }}>+{kit.items.length - 4} more items</Typography>
+                        )}
+                      </Box>
 
-              {/* Added Items List */}
-              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Selected Products:</Typography>
-              <Paper variant="outlined" sx={{ p: 1.5, maxHeight: 180, overflowY: 'auto', borderRadius: 2 }}>
-                {selectedItems.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>
-                    No items selected yet.
-                  </Typography>
-                ) : (
-                  selectedItems.map((item) => (
-                    <Box key={item.productId} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Typography variant="body2">{item.name} (x{item.quantity})</Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" fontWeight="600">Rs. {item.price * item.quantity}</Typography>
-                        <IconButton onClick={() => handleRemoveItem(item.productId)} size="small" color="error">
-                          <RemoveIcon fontSize="small" />
+                      <Divider sx={{ mb: 1.5 }} />
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                        {orig > final && (
+                          <Typography variant="caption" sx={{ textDecoration: 'line-through', color: CLAY.warmGrey }}>
+                            ₹{orig.toLocaleString('en-IN')}
+                          </Typography>
+                        )}
+                        <Typography variant="h5" fontWeight={800} sx={{ color: CLAY.maroon }}>
+                          ₹{final.toLocaleString('en-IN')}
+                        </Typography>
+                        {kit.savings > 0 && (
+                          <Chip label={`Save ₹${Number(kit.savings).toFixed(0)}`} size="small" sx={{ bgcolor: '#E8F5E9', color: '#2E7D32', fontWeight: 700, fontSize: '0.7rem' }} />
+                        )}
+                      </Box>
+
+                      <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Button size="small" variant="outlined" onClick={() => openEdit(kit)} sx={{ flex: 1, borderRadius: '10px' }}>Edit</Button>
+                        <IconButton size="small" onClick={() => deleteKit(kit.id)} sx={{ borderRadius: '10px', bgcolor: '#FFEBEE', color: '#C62828' }}>
+                          <Delete fontSize="small" />
                         </IconButton>
                       </Box>
                     </Box>
-                  ))
+                  </ClayCard>
+                </Grid>
+              );
+            })}
+      </Grid>
+
+      {/* Kit Composer Dialog */}
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle sx={{ fontFamily: '"Cinzel", serif', color: CLAY.maroon, fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: 1 }}>
+          {editing ? <EditIcon /> : <SpaIcon />}
+          {editing ? 'Edit Puja Kit' : 'Sacred Kit Composer'}
+        </DialogTitle>
+        <DialogContent dividers>
+          <Grid container spacing={3}>
+            {/* Left: Kit Details */}
+            <Grid size={{ xs: 12, md: 5 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <TextField label={t('pujaKits.name')} fullWidth value={kitName} onChange={e => setKitName(e.target.value)} />
+                <TextField label={t('pujaKits.description')} fullWidth multiline rows={2} value={kitDesc} onChange={e => setKitDesc(e.target.value)} />
+                <TextField label="Banner Image URL" fullWidth value={kitImage} onChange={e => setKitImage(e.target.value)} placeholder="https://..." />
+
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2" fontWeight={700}>{t('pujaKits.discount')}</Typography>
+                    <Chip label={`${discount}%`} size="small" sx={{ bgcolor: CLAY.goldPale || '#FBF2D0', color: CLAY.maroon, fontWeight: 800 }} />
+                  </Box>
+                  <Slider
+                    value={discount} onChange={(_, v) => setDiscount(v)}
+                    min={0} max={50} step={1}
+                    sx={{ color: CLAY.gold, '& .MuiSlider-thumb': { bgcolor: CLAY.maroon } }}
+                  />
+                </Box>
+
+                {/* Price Summary */}
+                <ClayCard sx={{ p: 2 }} variant="pressed">
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>Original Price</Typography>
+                    <Typography variant="body2" fontWeight={600}>₹{Number(totals.orig).toLocaleString('en-IN')}</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="caption" sx={{ color: '#27AE60' }}>Bundle Savings</Typography>
+                    <Typography variant="body2" fontWeight={600} sx={{ color: '#27AE60' }}>−₹{Number(totals.savings).toLocaleString('en-IN')}</Typography>
+                  </Box>
+                  <Divider sx={{ my: 1 }} />
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="body2" fontWeight={700}>Final Price</Typography>
+                    <Typography variant="h5" fontWeight={800} sx={{ color: CLAY.maroon }}>₹{Number(totals.final).toLocaleString('en-IN')}</Typography>
+                  </Box>
+                </ClayCard>
+              </Box>
+            </Grid>
+
+            {/* Right: Product Selector + Kit Preview */}
+            <Grid size={{ xs: 12, md: 7 }}>
+              <Typography variant="h5" fontWeight={700} sx={{ color: CLAY.maroon, mb: 1.5 }}>
+                {t('pujaKits.searchProduct')}
+              </Typography>
+
+              {/* Product Search */}
+              <Box sx={{ position: 'relative', mb: 2 }}>
+                <TextField
+                  fullWidth size="small"
+                  placeholder={t('pujaKits.searchProduct')}
+                  value={productSearch}
+                  onChange={e => setProductSearch(e.target.value)}
+                  InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: CLAY.warmGrey }} /></InputAdornment> }}
+                />
+                {filteredProducts.length > 0 && (
+                  <ClayCard sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, maxHeight: 200, overflowY: 'auto', mt: 0.5 }}>
+                    {filteredProducts.slice(0, 8).map(p => (
+                      <Box
+                        key={p.id}
+                        onClick={() => addProduct(p)}
+                        sx={{ px: 2, py: 1.25, cursor: 'pointer', borderBottom: `1px solid ${CLAY.divider}`, '&:hover': { bgcolor: CLAY.goldPale || '#FBF2D0' }, '&:last-child': { borderBottom: 'none' } }}
+                      >
+                        <Typography variant="body2" fontWeight={600}>{p.name}</Typography>
+                        <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>₹{Number(p.sellingPrice || p.price).toLocaleString('en-IN')}</Typography>
+                      </Box>
+                    ))}
+                  </ClayCard>
                 )}
-              </Paper>
+              </Box>
 
-              <Divider sx={{ my: 2 }} />
-
-              {/* Live Calculator displays */}
-              <Box sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Calculated Base MRP:</Typography>
-                  <Typography variant="body2" fontWeight="600">Rs. {totals.originalPrice}</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2" color="success.main">Bundle Savings ({discountPercentage}%):</Typography>
-                  <Typography variant="body2" color="success.main" fontWeight="600">- Rs. {totals.savings}</Typography>
-                </Box>
-                <Divider sx={{ my: 1 }} />
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="subtitle1" fontWeight="700">Final Selling Price:</Typography>
-                  <Typography variant="subtitle1" color="secondary.main" fontWeight="800">Rs. {totals.finalPrice}</Typography>
-                </Box>
+              {/* Kit Items Preview */}
+              <Typography variant="overline" sx={{ color: CLAY.warmGrey, display: 'block', mb: 1 }}>
+                {t('pujaKits.kitPreview')} ({items.length} items)
+              </Typography>
+              <Box sx={{ minHeight: 180, maxHeight: 280, overflowY: 'auto', border: `1.5px dashed ${CLAY.gold}`, borderRadius: '16px', p: 1.5 }}>
+                {items.length === 0 ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 160, gap: 1 }}>
+                    <ShoppingBag sx={{ fontSize: 32, color: CLAY.warmGrey }} />
+                    <Typography variant="body2" sx={{ color: CLAY.warmGrey }}>{t('pujaKits.noItems')}</Typography>
+                  </Box>
+                ) : items.map(item => (
+                  <Box key={item.productId} sx={{
+                    display: 'flex', alignItems: 'center', gap: 1.5, py: 1,
+                    borderBottom: `1px solid ${CLAY.divider}`, '&:last-child': { borderBottom: 'none' },
+                  }}>
+                    <Box sx={{
+                      width: 32, height: 32, borderRadius: '10px', flexShrink: 0,
+                      bgcolor: `${CLAY.gold}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}><SpaIcon sx={{ color: CLAY.gold, fontSize: 16 }} /></Box>
+                    <Typography variant="body2" fontWeight={600} sx={{ flex: 1, minWidth: 0 }} noWrap>{item.name}</Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <IconButton size="small" onClick={() => updateQty(item.productId, item.qty - 1)} sx={{ width: 24, height: 24, borderRadius: '8px', bgcolor: CLAY.divider }}>
+                        <Typography variant="caption" fontWeight={800}>−</Typography>
+                      </IconButton>
+                      <Typography variant="body2" fontWeight={700} sx={{ width: 24, textAlign: 'center' }}>{item.qty}</Typography>
+                      <IconButton size="small" onClick={() => updateQty(item.productId, item.qty + 1)} sx={{ width: 24, height: 24, borderRadius: '8px', bgcolor: CLAY.divider }}>
+                        <Typography variant="caption" fontWeight={800}>+</Typography>
+                      </IconButton>
+                    </Box>
+                    <Typography variant="body2" fontWeight={700} sx={{ color: CLAY.maroon, minWidth: 60, textAlign: 'right' }}>
+                      ₹{(item.price * item.qty).toLocaleString('en-IN')}
+                    </Typography>
+                    <IconButton size="small" onClick={() => removeItem(item.productId)} sx={{ color: '#C62828' }}>
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  </Box>
+                ))}
               </Box>
             </Grid>
           </Grid>
         </DialogContent>
-        <DialogActions sx={{ p: 2.5 }}>
-          <Button onClick={() => setOpenDialog(false)} color="inherit">Cancel</Button>
-          <Button onClick={handleSaveKit} variant="contained">
-            Save Kit
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+          <Button onClick={() => setDialogOpen(false)} variant="outlined">{t('common.cancel')}</Button>
+          <Button onClick={saveKit} variant="contained" disabled={saving} startIcon={saving ? <CircularProgress size={16} /> : <Save />}>
+            {saving ? t('common.loading') : (editing ? t('common.update') : t('pujaKits.newKit'))}
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar open={snack.open} autoHideDuration={3000} onClose={() => setSnack(s => ({ ...s, open: false }))} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
+        <Alert severity={snack.severity} variant="filled" sx={{ borderRadius: '16px' }}>{snack.msg}</Alert>
+      </Snackbar>
     </Box>
   );
 };

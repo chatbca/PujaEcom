@@ -1,15 +1,21 @@
 import { create } from 'zustand';
 
-export const useUiStore = create((set) => ({
-  mode: localStorage.getItem('theme_mode') || 'light',
+export const useUiStore = create((set, get) => ({
+  mode: localStorage.getItem('puja_theme') || 'light',
   sidebarOpen: true,
-  
-  toggleTheme: () => set((state) => {
-    const newMode = state.mode === 'light' ? 'dark' : 'light';
-    localStorage.setItem('theme_mode', newMode);
-    return { mode: newMode };
-  }),
-  
-  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-  setSidebarOpen: (isOpen) => set({ sidebarOpen: isOpen }),
+  language: localStorage.getItem('puja_lang') || 'en',
+
+  toggleTheme: () => {
+    const next = get().mode === 'light' ? 'dark' : 'light';
+    localStorage.setItem('puja_theme', next);
+    set({ mode: next });
+  },
+
+  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+
+  toggleLanguage: (lang) => {
+    const next = lang || (get().language === 'en' ? 'kn' : 'en');
+    localStorage.setItem('puja_lang', next);
+    set({ language: next });
+  },
 }));

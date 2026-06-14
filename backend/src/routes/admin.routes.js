@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const adminController = require('../controllers/admin.controller');
 const { protect, restrictTo } = require('../middleware/auth');
 
@@ -6,6 +6,7 @@ const router = express.Router();
 
 router.use(protect, restrictTo('ADMIN'));
 
+router.get('/dashboard', adminController.getDashboardOverview);
 router.get('/dashboard/overview', adminController.getDashboardOverview);
 
 module.exports = router;

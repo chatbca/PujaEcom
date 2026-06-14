@@ -1,50 +1,163 @@
-html,
-body,
-#root {
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Kannada:wght@300;400;500;600;700&display=swap');
+
+/* ─── CSS Custom Properties ──────────────────────────────────────────────── */
+:root {
+  --clay-gold:        #FBC02D; /* Golden Yellow */
+  --clay-gold-light:  #FFF59D; /* Baby Yellow */
+  --clay-gold-pale:   #FFFDE7;
+  --clay-maroon:      #263238; /* Slate Charcoal */
+  --clay-saffron:     #F57C00;
+  --clay-ivory:       #FAF9F6;
+  --clay-cream:       #FFFDE7;
+  --clay-divider:     rgba(0, 0, 0, 0.08);
+
+  --shadow-clay:      0 4px 20px 0 rgba(0, 0, 0, 0.05);
+  --shadow-clay-md:   0 8px 32px 0 rgba(0, 0, 0, 0.08);
+  --shadow-gold:      0 4px 14px 0 rgba(253, 216, 53, 0.2);
+  --shadow-inset:     none;
+}
+
+/* ─── Global Reset ───────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
   margin: 0;
   padding: 0;
-  width: 100%;
-  height: 100%;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
+  background-color: var(--clay-ivory);
+  font-family: 'Inter', 'Noto Sans Kannada', sans-serif;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+/* ─── Custom Scrollbar ───────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--clay-ivory); border-radius: 0px; }
 ::-webkit-scrollbar-thumb {
-  background: #EAE3D2;
-  border-radius: 4px;
+  background: var(--clay-gold);
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--clay-gold); }
+
+/* ─── Golden Shimmer Animation ───────────────────────────────────────────── */
+@keyframes goldShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Print Overrides */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulseGold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(253,192,45,0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(253,192,45,0); }
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Utility Classes ────────────────────────────────────────────────────── */
+.clay-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  border-radius: 0px; /* REMOVE ROUNDING EFFECTS */
+  box-shadow: var(--shadow-clay);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+}
+.clay-card:hover {
+  box-shadow: var(--shadow-clay-md);
+}
+
+.gold-shimmer-text {
+  color: var(--clay-gold);
+}
+
+.gold-gradient-bg {
+  background: var(--clay-gold);
+}
+
+.maroon-gradient-bg {
+  background: var(--clay-maroon);
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.4s ease forwards;
+}
+
+.scale-in {
+  animation: scaleIn 0.3s ease forwards;
+}
+
+/* ─── Page transition wrapper ───────────────────────────────────────────── */
+.page-wrapper {
+  animation: fadeInUp 0.35s ease;
+}
+
+/* ─── Lotus Divider ──────────────────────────────────────────────────────── */
+.lotus-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.lotus-divider::before,
+.lotus-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--clay-gold);
+  opacity: 0.3;
+}
+
+/* ─── Status Chip Colors ─────────────────────────────────────────────────── */
+.status-pending    { background: #FFF3E0 !important; color: #E65100 !important; }
+.status-confirmed  { background: #E3F2FD !important; color: #1565C0 !important; }
+.status-packed     { background: #EDE7F6 !important; color: #4527A0 !important; }
+.status-dispatched { background: #F3E5F5 !important; color: #7B1FA2 !important; }
+.status-delivered  { background: #E8F5E9 !important; color: #2E7D32 !important; }
+.status-cancelled  { background: #FFEBEE !important; color: #C62828 !important; }
+.status-returned   { background: #FFF8E1 !important; color: #F57F17 !important; }
+.status-refunded   { background: #FCE4EC !important; color: #880E4F !important; }
+
+/* ─── Kannada Font Fallback ──────────────────────────────────────────────── */
+:lang(kn) {
+  font-family: 'Noto Sans Kannada', 'Inter', sans-serif;
+}
+
+/* ─── MUI Override Helpers ───────────────────────────────────────────────── */
+.MuiListItemButton-root.Mui-selected {
+  position: relative;
+}
+.MuiListItemButton-root.Mui-selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--clay-gold);
+}
+
+/* ─── Print Styles ───────────────────────────────────────────────────────── */
 @media print {
-  body * {
-    visibility: hidden;
-  }
-  .MuiDialog-root,
-  .MuiDialog-root * {
-    visibility: visible;
-  }
-  .MuiDialog-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  .MuiDialogActions-root,
-  button {
-    display: none !important;
-  }
+  .no-print { display: none !important; }
+  body { background: white; }
+  .clay-card { box-shadow: none; border: 1px solid #ddd; }
 }
