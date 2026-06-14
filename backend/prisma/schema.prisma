@@ -10,14 +10,18 @@ generator client {
 enum Role {
   USER
   ADMIN
+  SUPER_ADMIN
 }
 
 enum OrderStatus {
   PENDING
   CONFIRMED
-  SHIPPED
+  PACKED
+  DISPATCHED
   DELIVERED
+  RETURNED
   CANCELLED
+  REFUNDED
 }
 
 enum PaymentMethod {
@@ -25,6 +29,7 @@ enum PaymentMethod {
   RAZORPAY
   CARD
   UPI
+  BANK_TRANSFER
 }
 
 enum PaymentStatus {
@@ -34,18 +39,56 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum DiscountType {
+  PERCENT
+  FLAT
+}
+
+enum OfferScope {
+  PRODUCT
+  KIT
+  CATEGORY
+  HOMEPAGE
+  COMBO
+}
+
+enum CampaignChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+  PUSH
+}
+
+enum NotificationType {
+  NEW_ORDER
+  LOW_STOCK
+  FAILED_PAYMENT
+  NEW_CUSTOMER
+  CONTENT_UPDATE
+  SYSTEM
+}
+
 model User {
-  id        String    @id @default(uuid())
-  name      String
-  email     String?   @unique
-  phone     String?   @unique
-  password  String
-  role      Role      @default(USER)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  addresses Address[]
-  cart      Cart?
-  orders    Order[]
+  id            String           @id @default(uuid())
+  name          String
+  email         String?          @unique
+  phone         String?          @unique
+  password      String
+  role          Role             @default(USER)
+  isBlocked     Boolean          @default(false)
+  notes         String?
+  lifetimeValue Decimal?         @db.Decimal(12, 2)
+  lastSeenAt    DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  addresses     Address[]
+  cart          Cart?
+  orders        Order[]
+  customerNotes CustomerNote[]   @relation("CustomerNotes")
+  authoredNotes CustomerNote[]   @relation("CustomerNotesAuthor")
+  inventoryLogs InventoryMovement[] @relation("InventoryMovementAuthor")
+  notifications Notification[]   @relation("NotificationRecipient")
+  auditLogs     AuditLog[]       @relation("AuditLogActor")
 }
 
 model Address {
@@ -66,56 +109,90 @@ model Address {
 }
 
 model Category {
-  id          String    @id @default(uuid())
-  name        String    @unique
-  slug        String    @unique
-  description String?
-  image       String?
-  products    Product[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id               String      @id @default(uuid())
+  name             String      @unique
+  slug             String      @unique
+  description      String?
+  image            String?
+  parentId         String?
+  parent           Category?   @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children         Category[]  @relation("CategoryTree")
+  bannerImage      String?
+  thumbnailImage   String?
+  seoTitle         String?
+  seoDescription   String?
+  seoUrl           String?
+  sortOrder        Int         @default(0)
+  isActive         Boolean     @default(true)
+  products         Product[]
+  offers           Offer[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 }
 
 model Product {
-  id             String           @id @default(uuid())
-  name           String
-  slug           String           @unique
-  description    String
-  price          Decimal          @db.Decimal(10, 2)
-  compareAtPrice Decimal?         @db.Decimal(10, 2)
-  stock          Int              @default(0)
-  categoryId     String
-  category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images         ProductImage[]
-  isFeatured     Boolean          @default(false)
-  isAvailable    Boolean          @default(true)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  cartItems      CartItem[]
-  orderItems     OrderItem[]
+  id              String           @id @default(uuid())
+  name            String
+  slug            String           @unique
+  sku             String?          @unique
+  description     String
+  specifications  Json?
+  price           Decimal          @db.Decimal(10, 2)
+  mrp             Decimal?         @db.Decimal(10, 2)
+  sellingPrice    Decimal?         @db.Decimal(10, 2)
+  compareAtPrice  Decimal?         @db.Decimal(10, 2)
+  gst             Decimal?         @db.Decimal(5, 2)
+  weight          Decimal?         @db.Decimal(10, 3)
+  unit            String?          @default("pcs")
+  brand           String?
+  subcategory     String?
+  stock           Int              @default(0)
+  reservedStock   Int              @default(0)
+  categoryId      String
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images          ProductImage[]
+  isFeatured      Boolean          @default(false)
+  isAvailable     Boolean          @default(true)
+  isArchived      Boolean          @default(false)
+  archivedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
   pujaBucketItems PujaBucketItem[]
+  movements       InventoryMovement[]
+  offers          Offer[]
 }
 
 model ProductImage {
-  id        String   @id @default(uuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url       String
-  isPrimary Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url        String
+  sourceUrl  String?
+  sortOrder  Int      @default(0)
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
 }
 
 model PujaBucket {
-  id          String           @id @default(uuid())
-  name        String
-  description String
-  price       Decimal          @db.Decimal(10, 2)
-  image       String?
-  items       PujaBucketItem[]
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id              String           @id @default(uuid())
+  name            String
+  slug            String?          @unique
+  description     String
+  price           Decimal          @db.Decimal(10, 2)
+  compareAtPrice  Decimal?         @db.Decimal(10, 2)
+  image           String?
+  bannerImage     String?
+  thumbnailImage  String?
+  isFeatured      Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  items           PujaBucketItem[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  offers          Offer[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 }
 
 model PujaBucketItem {
@@ -151,17 +228,25 @@ model CartItem {
 }
 
 model Order {
-  id          String      @id @default(uuid())
-  userId      String
-  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  addressId   String
-  address     Address     @relation(fields: [addressId], references: [id], onDelete: Restrict)
-  totalAmount Decimal     @db.Decimal(10, 2)
-  status      OrderStatus @default(PENDING)
-  items       OrderItem[]
-  payment     Payment?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id            String      @id @default(uuid())
+  orderNumber   String      @unique @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  addressId     String
+  address       Address     @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  totalAmount   Decimal     @db.Decimal(10, 2)
+  status        OrderStatus @default(PENDING)
+  notes         String?
+  deliveryPartner String?
+  trackingNumber String?
+  invoiceUrl    String?
+  deliveredAt   DateTime?
+  cancelledAt   DateTime?
+  returnedAt    DateTime?
+  items         OrderItem[]
+  payment       Payment?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 }
 
 model OrderItem {
@@ -179,16 +264,19 @@ model OrderItem {
 }
 
 model Payment {
-  id            String        @id @default(uuid())
-  orderId       String        @unique
-  order         Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  transactionId String?       @unique
-  method        PaymentMethod
-  status        PaymentStatus @default(PENDING)
-  amount        Decimal       @db.Decimal(10, 2)
-  rawResponse   Json?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id               String        @id @default(uuid())
+  orderId          String        @unique
+  order            Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  transactionId    String?       @unique
+  method           PaymentMethod
+  status           PaymentStatus @default(PENDING)
+  amount           Decimal       @db.Decimal(10, 2)
+  gatewayReference  String?
+  currency         String        @default("INR")
+  rawResponse      Json?
+  capturedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 }
 
 model OTPLog {
@@ -198,4 +286,122 @@ model OTPLog {
   expiresAt  DateTime
   isVerified Boolean  @default(false)
   createdAt  DateTime @default(now())
+}
+
+model Offer {
+  id           String        @id @default(uuid())
+  title        String
+  slug         String        @unique
+  description  String?
+  scope        OfferScope
+  discountType DiscountType
+  discountValue Decimal      @db.Decimal(10, 2)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  isActive     Boolean       @default(true)
+  productId    String?
+  product      Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  categoryId   String?
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  pujaBucketId String?
+  pujaBucket   PujaBucket?   @relation(fields: [pujaBucketId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model HomepageBanner {
+  id          String   @id @default(uuid())
+  title       String
+  imageUrl    String
+  linkUrl     String?
+  slot        String
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model HomepageSection {
+  id          String   @id @default(uuid())
+  sectionKey  String   @unique
+  title       String
+  sourceType  String
+  displayLimit Int     @default(8)
+  productIds  Json?
+  kitIds      Json?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model InventoryMovement {
+  id           String   @id @default(uuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity     Int
+  type         String
+  note         String?
+  referenceType String?
+  referenceId  String?
+  createdById  String?
+  createdBy    User?    @relation("InventoryMovementAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+}
+
+model CustomerNote {
+  id           String   @id @default(uuid())
+  customerId   String
+  customer     User     @relation("CustomerNotes", fields: [customerId], references: [id], onDelete: Cascade)
+  note         String
+  createdById  String?
+  createdBy    User?    @relation("CustomerNotesAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  isPinned     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model Campaign {
+  id           String          @id @default(uuid())
+  name         String
+  channel      CampaignChannel
+  audience     String?
+  subject      String?
+  message      String
+  startsAt     DateTime?
+  endsAt       DateTime?
+  stats        Json?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Notification {
+  id           String            @id @default(uuid())
+  userId       String?
+  user         User?             @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: SetNull)
+  type         NotificationType
+  title        String
+  message      String
+  metadata     Json?
+  isRead       Boolean           @default(false)
+  readAt       DateTime?
+  createdAt    DateTime          @default(now())
+}
+
+model StoreSetting {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  value        Json?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  actor        User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  entity       String
+  entityId     String?
+  meta         Json?
+  createdAt    DateTime @default(now())
 }

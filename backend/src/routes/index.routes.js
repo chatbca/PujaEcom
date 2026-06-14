@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const authRoutes = require('./auth.routes');
 const categoryRoutes = require('./category.routes');
 const productRoutes = require('./product.routes');
@@ -7,10 +7,12 @@ const cartRoutes = require('./cart.routes');
 const orderRoutes = require('./order.routes');
 const mediaRoutes = require('./media.routes');
 const pujaBucketRoutes = require('./pujaBucket.routes');
+const adminRoutes = require('./admin.routes');
+const userRoutes = require('./user.routes');
+const paymentRoutes = require('./payment.routes');
 
 const router = express.Router();
 
-// Register modules
 router.use('/auth', authRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/products', productRoutes);
@@ -19,8 +21,10 @@ router.use('/carts', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/media', mediaRoutes);
 router.use('/puja-buckets', pujaBucketRoutes);
+router.use('/admin', adminRoutes);
+router.use('/users', userRoutes);
+router.use('/payments', paymentRoutes);
 
-// Health check endpoint
 router.get('/health', (req, res) => {
   res.status(200).json({
     status: 'success',

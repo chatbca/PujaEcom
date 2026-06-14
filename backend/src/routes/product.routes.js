@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const productController = require('../controllers/product.controller');
 const { protect, restrictTo } = require('../middleware/auth');
 const validate = require('../middleware/validator');
@@ -6,12 +6,10 @@ const { createProductSchema, updateProductSchema } = require('../validators/prod
 
 const router = express.Router();
 
-// Public routes
 router.get('/', productController.getAllProducts);
-router.get('/:id', productController.getProductById);
 router.get('/slug/:slug', productController.getProductBySlug);
+router.get('/:id', productController.getProductById);
 
-// Protected routes (Admin only)
 router.post(
   '/',
   protect,

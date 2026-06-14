@@ -1,4 +1,4 @@
-const { z } = require('zod');
+﻿const { z } = require('zod');
 
 const createCategorySchema = z.object({
   name: z.string({
@@ -7,6 +7,14 @@ const createCategorySchema = z.object({
   slug: z.string().optional(),
   description: z.string().optional(),
   image: z.string().url('Image must be a valid URL').optional().or(z.literal('')),
+  parentId: z.string().uuid('Invalid parent category ID').optional().or(z.literal('')),
+  bannerImage: z.string().url('Banner must be a valid URL').optional().or(z.literal('')),
+  thumbnailImage: z.string().url('Thumbnail must be a valid URL').optional().or(z.literal('')),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  seoUrl: z.string().optional(),
+  sortOrder: z.number().int().optional(),
+  isActive: z.boolean().optional(),
 });
 
 const updateCategorySchema = createCategorySchema.partial();
