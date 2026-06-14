@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
@@ -91,15 +91,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppColors.primaryGold.withOpacity(0.3),
-                        AppColors.deepGold.withOpacity(0.2),
+                        AppColors.primaryGold.withValues(alpha: 0.3),
+                        AppColors.deepGold.withValues(alpha: 0.2),
                       ],
                     ),
                   ),
-                  child: Center(
-                    child: Text(
-                      '🕉️',
-                      style: GoogleFonts.notoSans(fontSize: 72),
+                  child: const Center(
+                    child: Icon(
+                      Icons.temple_hindu,
+                      size: 72,
+                      color: AppColors.primaryGold,
                     ),
                   ),
                 ),

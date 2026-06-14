@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -6,9 +5,9 @@ import '../providers/product_provider.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/design_system.dart';
 import 'categories_screen.dart';
 import 'product_list_screen.dart';
-import 'product_detail_screen.dart';
 import 'puja_kit_detail_screen.dart';
 import 'cart_screen.dart';
 import 'order_tracking_screen.dart';
@@ -21,13 +20,15 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final productProvider = Provider.of<ProductProvider>(context, listen: false);
       productProvider.fetchCategories();
@@ -42,92 +43,205 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
-  Widget _buildHomeContent(ProductProvider productProvider) {
+  @override
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 80, bottom: 20), // Compensate for floating app bar
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Search Box with Gold outline Focus
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryGold.withValues(alpha: 0.08),
-                    blurRadius: 15,
-                    offset: const Offset(0, 4),
+    return Scaffold(
+      backgroundColor: AppColors.ivoryBackground,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: AppColors.ivoryBackground,
+        title: Text(
+          'Sacred Heritage',
+          style: GoogleFonts.ebGaramond(
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: AppColors.royalMaroon,
+          ),
+        ),
+        actions: [
+          // Cart icon
+          Consumer<CartProvider>(
+            builder: (context, cartProvider, child) {
+              return Stack(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.shopping_bag_outlined),
+                    color: AppColors.royalMaroon,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CartScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  if (cartProvider.cart != null && cartProvider.cart!.items.isNotEmpty)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: AppColors.saffronRust,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 20,
+                          minHeight: 20,
+                        ),
+                        child: Text(
+                          cartProvider.cart?.items.length.toString() ?? '0',
+                          style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+
+          // Profile/Menu
+          IconButton(
+            icon: const Icon(Icons.menu),
+            color: AppColors.royalMaroon,
+            onPressed: () {
+              _showProfileMenu(context);
+            },
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Search bar
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search puja kits, products...',
+                  hintStyle: GoogleFonts.inter(
+                    color: AppColors.outline.withValues(alpha: 0.6),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: AppColors.outline,
+                  ),
+                  suffixIcon: Icon(
+                    Icons.tune,
+                    color: AppColors.outline,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppColors.outlineVariant,
+                      width: 1,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.deepGold,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Featured banner
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: MandalaBanner(
+                title: 'Festival Special',
+                subtitle: 'Exclusive puja kits for celebration',
+                gradientStart: AppColors.royalMaroon,
+                gradientEnd: AppColors.primaryGold,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProductListScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Categories section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Categories',
+                    style: textTheme.headlineSmall,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CategoriesScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'View All',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.deepGold,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              child: TextField(
-                controller: _searchController,
-                onSubmitted: (val) {
-                  if (val.isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProductListScreen(searchQuery: val),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Categories carousel
+            Consumer<ProductProvider>(
+              builder: (context, productProvider, child) {
+                if (productProvider.categories.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: CircularProgressIndicator(
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(AppColors.deepGold),
                       ),
-                    );
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: 'Search for sacred offerings...',
-                  hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.outline),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.royalMaroon),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide(color: AppColors.primaryGold.withValues(alpha: 0.2)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: AppColors.primaryGold, width: 1.5),
-                  ),
-                ),
-              ),
-            ),
-          ),
+                    ),
+                  );
+                }
 
-          const SizedBox(height: 24),
-
-          // Categories Slider
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Ritual Categories', style: textTheme.headlineMedium),
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const CategoriesScreen()),
-                    );
-                  },
-                  child: const Text('View All'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          
-          SizedBox(
-            height: 110,
-            child: productProvider.isLoading && productProvider.categories.isEmpty
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGold))
-                : ListView.builder(
+                return SizedBox(
+                  height: 100,
+                  child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: productProvider.categories.length,
                     itemBuilder: (context, index) {
                       final category = productProvider.categories[index];
@@ -143,32 +257,47 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           );
                         },
-                        child: Container(
-                          width: 85,
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 12),
                           child: Column(
                             children: [
                               Container(
-                                width: 64,
-                                height: 64,
+                                width: 70,
+                                height: 70,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: AppColors.primaryGold.withValues(alpha: 0.08),
-                                  border: Border.all(color: AppColors.primaryGold.withValues(alpha: 0.2)),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      AppColors.primaryGold.withValues(alpha: 0.3),
+                                      AppColors.lotusPink.withValues(alpha: 0.2),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.primaryGold.withValues(alpha: 0.3),
+                                  ),
                                 ),
                                 child: const Center(
-                                  child: Icon(Icons.spa_outlined, color: AppColors.royalMaroon, size: 28),
+                                  child: Icon(
+                                    Icons.spa_outlined,
+                                    color: AppColors.primaryGold,
+                                    size: 32,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Text(
-                                category.name,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.onSurface,
+                              SizedBox(
+                                width: 70,
+                                child: Text(
+                                  category.name,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
@@ -177,369 +306,244 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
-          ),
+                );
+              },
+            ),
 
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-            child: LotusDivider(),
-          ),
+            const SizedBox(height: 24),
 
-          // Customizable Puja Kits Section (Puja Buckets)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Text('Curated Puja Kits', style: textTheme.headlineMedium),
-          ),
-          const SizedBox(height: 12),
-          
-          productProvider.isLoading && productProvider.pujaBuckets.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGold))
-              : SizedBox(
-                  height: 240,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    itemCount: productProvider.pujaBuckets.length,
+            // Features section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  SpiritualCard(
+                    icon: Icons.temple_hindu,
+                    title: 'Authentic Rituals',
+                    description: 'Curated for traditional ceremonies',
+                    accentColor: AppColors.lotusPink,
+                  ),
+                  const SizedBox(height: 12),
+                  SpiritualCard(
+                    icon: Icons.spa,
+                    title: 'Premium Quality',
+                    description: 'Hand-selected sacred items',
+                    accentColor: AppColors.saffronRust,
+                  ),
+                  const SizedBox(height: 12),
+                  SpiritualCard(
+                    icon: Icons.local_shipping_outlined,
+                    title: 'Fast Delivery',
+                    description: 'Swift delivery to your doorstep',
+                    accentColor: AppColors.deepGold,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Puja kits section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Puja Kits',
+                    style: textTheme.headlineSmall,
+                  ),
+                  Text(
+                    'See More',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.deepGold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Puja kits grid
+            Consumer<ProductProvider>(
+              builder: (context, productProvider, child) {
+                if (productProvider.pujaBuckets.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      'No puja kits available',
+                      style: GoogleFonts.inter(
+                        color: AppColors.outline,
+                      ),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.75,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                    itemCount:
+                        productProvider.pujaBuckets.length > 4
+                            ? 4
+                            : productProvider.pujaBuckets.length,
                     itemBuilder: (context, index) {
-                      final bucket = productProvider.pujaBuckets[index];
-                      return GestureDetector(
+                      final kit = productProvider.pujaBuckets[index];
+                      return ProductShowcaseCard(
+                        imagePath: kit.image ?? '',
+                        productName: kit.name,
+                        price: '₹${kit.price.toStringAsFixed(0)}',
+                        rating: 4.5,
+                        reviews: 12,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => PujaKitDetailScreen(kitId: bucket.id),
+                              builder: (context) =>
+                                  PujaKitDetailScreen(kitId: kit.id),
                             ),
                           );
                         },
-                        child: Container(
-                          width: 180,
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Card(
-                            elevation: 3,
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    color: AppColors.primaryGold.withValues(alpha: 0.05),
-                                    child: const Center(
-                                      child: Icon(
-                                        Icons.inventory_2_outlined,
-                                        color: AppColors.primaryGold,
-                                        size: 48,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(12.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        bucket.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            '₹${bucket.price.toStringAsFixed(0)}',
-                                            style: textTheme.labelLarge?.copyWith(
-                                              color: AppColors.royalMaroon,
-                                              fontSize: 15,
-                                            ),
-                                          ),
-                                          const Text(
-                                            'Customize',
-                                            style: TextStyle(
-                                              color: AppColors.saffronRust,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       );
                     },
                   ),
-                ),
-
-          const SizedBox(height: 24),
-
-          // Featured Products Section
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Text('Auspicious Offerings', style: textTheme.headlineMedium),
-          ),
-          const SizedBox(height: 12),
-
-          productProvider.isLoading && productProvider.products.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGold))
-              : GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.75,
-                  ),
-                  itemCount: productProvider.products.length,
-                  itemBuilder: (context, index) {
-                    final product = productProvider.products[index];
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProductDetailScreen(product: product),
-                          ),
-                        );
-                      },
-                      child: Card(
-                        elevation: 2,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Product Image mockup container
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryGold.withValues(alpha: 0.03),
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(24),
-                                    topRight: Radius.circular(24),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(Icons.palette_outlined, color: AppColors.outline, size: 36),
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(12.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    product.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '₹${product.price.toStringAsFixed(0)}',
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: AppColors.royalMaroon,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.add_shopping_cart, color: AppColors.primaryGold, size: 20),
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                         onPressed: () async {
-                                           final messenger = ScaffoldMessenger.of(context);
-                                           final success = await Provider.of<CartProvider>(context, listen: false)
-                                               .addItem(productId: product.id, quantity: 1);
-                                           if (success) {
-                                             messenger.showSnackBar(
-                                               const SnackBar(
-                                                 content: Text('Added to cart'),
-                                                 duration: Duration(seconds: 1),
-                                               ),
-                                             );
-                                           }
-                                         },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileTab() {
-    final textTheme = Theme.of(context).textTheme;
-    final authProvider = Provider.of<AuthProvider>(context);
-    final user = authProvider.currentUser;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircleAvatar(
-              radius: 50,
-              backgroundColor: AppColors.primaryGold,
-              child: Icon(Icons.person, size: 60, color: Colors.white),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              user?.name ?? 'Devotee',
-              style: textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              user?.email ?? user?.phone ?? '',
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.outline),
-            ),
-            const SizedBox(height: 16),
-            const LotusDivider(),
-            const SizedBox(height: 32),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const OrderTrackingScreen()),
                 );
               },
-              icon: const Icon(Icons.local_shipping_outlined),
-              label: const Text('MY ORDERS & TRACKING'),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-               onPressed: () async {
-                 final navigator = Navigator.of(context);
-                 await authProvider.logout();
-                 navigator.pushReplacement(
-                   MaterialPageRoute(builder: (context) => const LoginScreen()),
-                 );
-               },
-              icon: const Icon(Icons.logout),
-              label: const Text('SIGN OUT'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.royalMaroon,
-              ),
-            ),
+
+            const SizedBox(height: 32),
           ],
         ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final productProvider = Provider.of<ProductProvider>(context);
-    final cartProvider = Provider.of<CartProvider>(context);
+  void _showProfileMenu(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    // Floating header backdrop filter structure
-    final appBar = PreferredSize(
-      preferredSize: const Size.fromHeight(70),
-      child: ClipRRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            color: AppColors.ivoryBackground.withValues(alpha: 0.8),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Sacred Heritage',
-                      style: GoogleFonts.ebGaramond(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.royalMaroon,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Stack(
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.shopping_bag_outlined, color: AppColors.royalMaroon),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => const CartScreen()),
-                                );
-                              },
-                            ),
-                            if (cartProvider.cart != null && cartProvider.cart!.items.isNotEmpty)
-                              Positioned(
-                                right: 6,
-                                top: 6,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.lotusPink,
-                                  ),
-                                  child: Text(
-                                    cartProvider.cart!.items.length.toString(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.ivoryBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  'Menu',
+                  style: GoogleFonts.ebGaramond(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.royalMaroon,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: Icon(
+                    Icons.person_outline,
+                    color: AppColors.deepGold,
+                  ),
+                  title: Text(
+                    'Profile',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // Navigate to profile
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.local_shipping_outlined,
+                    color: AppColors.deepGold,
+                  ),
+                  title: Text(
+                    'My Orders',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const OrderTrackingScreen(),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.deepGold,
+                  ),
+                  title: Text(
+                    'Settings',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // Navigate to settings
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Icon(
+                    Icons.logout,
+                    color: Colors.red,
+                  ),
+                  title: Text(
+                    'Logout',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.red,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    authProvider.logout();
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
-        ),
-      ),
-    );
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: _currentIndex == 0 ? appBar : null,
-      body: _currentIndex == 0
-          ? _buildHomeContent(productProvider)
-          : _currentIndex == 1
-              ? const CategoriesScreen(showBackButton: false)
-              : _buildProfileTab(),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: AppColors.royalMaroon,
-        unselectedItemColor: AppColors.outline,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.category_outlined), label: 'Categories'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
-        ],
-      ),
+        );
+      },
     );
   }
 }

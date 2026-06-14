@@ -1,4 +1,4 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "../theme/app_theme.dart";
 
@@ -85,7 +85,7 @@ class SacredButton extends StatelessWidget {
 }
 
 class SpiritualCard extends StatelessWidget {
-  final String icon;
+  final IconData icon;
   final String title;
   final String description;
   final Color accentColor;
@@ -138,7 +138,11 @@ class SpiritualCard extends StatelessWidget {
                 ),
               ),
               child: Center(
-                child: Text(icon, style: GoogleFonts.notoSans(fontSize: 28)),
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: accentColor,
+                ),
               ),
             ),
             const SizedBox(width: 16),
