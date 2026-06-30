@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import * as XLSX from 'xlsx';
 import {
   Box, Typography, Button, TextField, Grid, Tabs, Tab, Divider,
   IconButton, InputAdornment, Chip, Snackbar, Alert, MenuItem,
@@ -148,47 +149,61 @@ const ProductCreate = () => {
 
     const reader = new FileReader();
     reader.onload = (evt) => {
-      const text = evt.target.result;
-      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-      if (lines.length <= 1) return;
-
-      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-      const list = [];
-      let errCount = 0;
-      let missingCatCount = 0;
-
-      for (let i = 1; i < lines.length; i++) {
-        const row = lines[i].split(',').map(r => r.trim().replace(/^"|"$/g, ''));
-        const prod = {};
-        headers.forEach((h, idx) => {
-          prod[h] = row[idx];
-        });
-
-        // Validate basic fields
-        const isValid = prod.Name && prod.SKU && prod.Price;
-        if (!isValid) errCount++;
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
         
-        // Match category
-        const cat = categories.find(c => c.name.toLowerCase() === (prod.Category || '').toLowerCase());
-        if (!cat) missingCatCount++;
+        // Convert sheet to JSON array (header: 1 returns a 2D array [row][col])
+        const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+        
+        if (rawData.length <= 1) return;
 
-        list.push({
-          ...prod,
-          id: i,
-          isValid,
-          categoryId: cat ? cat.id : null,
-          categoryName: cat ? cat.name : 'Unknown Category'
+        // Clean headers and find the mapped columns
+        const headers = rawData[0].map(h => String(h || '').trim());
+        const list = [];
+        let errCount = 0;
+        let missingCatCount = 0;
+
+        for (let i = 1; i < rawData.length; i++) {
+          const row = rawData[i];
+          if (!row || row.length === 0) continue;
+
+          const prod = {};
+          headers.forEach((h, idx) => {
+            if (h) prod[h] = row[idx] !== undefined ? String(row[idx]).trim() : '';
+          });
+
+          // Validate basic fields
+          const isValid = prod.Name && prod.SKU && prod.Price;
+          if (!isValid) errCount++;
+          
+          // Match category
+          const cat = categories.find(c => c.name.toLowerCase() === (prod.Category || '').toLowerCase());
+          if (!cat) missingCatCount++;
+
+          list.push({
+            ...prod,
+            id: i,
+            isValid,
+            categoryId: cat ? cat.id : null,
+            categoryName: cat ? cat.name : 'Unknown Category'
+          });
+        }
+
+        setParsedProducts(list);
+        setValidationStats({
+          valid: list.filter(p => p.isValid).length,
+          errors: errCount,
+          missingCategory: missingCatCount
         });
+      } catch (err) {
+        console.error('Error parsing Excel/CSV file:', err);
+        setSnack({ open: true, msg: 'Error parsing Excel/CSV file format', severity: 'error' });
       }
-
-      setParsedProducts(list);
-      setValidationStats({
-        valid: list.filter(p => p.isValid).length,
-        errors: errCount,
-        missingCategory: missingCatCount
-      });
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   };
 
   const handleImportValidRecords = async () => {
@@ -196,19 +211,32 @@ const ProductCreate = () => {
     let success = 0;
     try {
       const validProds = parsedProducts.filter(p => p.isValid);
-      for (const p of validProds) {
-        await api.post('/products', {
-          name: p.Name,
-          sku: p.SKU,
-          price: Number(p.Price),
-          mrp: p.MRP ? Number(p.MRP) : Number(p.Price),
-          sellingPrice: p.SellingPrice ? Number(p.SellingPrice) : Number(p.Price),
-          stock: p.Stock ? Number(p.Stock) : 0,
-          description: p.Description || 'Imported product catalog',
-          categoryId: p.categoryId || categories[0]?.id,
-          isAvailable: true
-        });
-        success++;
+      const batchSize = 15;
+
+      for (let i = 0; i < validProds.length; i += batchSize) {
+        const batch = validProds.slice(i, i + batchSize);
+        await Promise.all(
+          batch.map(async (p) => {
+            try {
+              const imgUrl = p.ImageURL || p.ImageUrl || p.Image || p.image;
+              await api.post('/products', {
+                name: p.Name,
+                sku: p.SKU,
+                price: Number(p.Price),
+                mrp: p.MRP ? Number(p.MRP) : Number(p.Price),
+                sellingPrice: p.SellingPrice ? Number(p.SellingPrice) : Number(p.Price),
+                stock: p.Stock ? Number(p.Stock) : 0,
+                description: p.Description || 'Imported product catalog',
+                categoryId: p.categoryId || categories[0]?.id,
+                isAvailable: true,
+                images: imgUrl ? [imgUrl] : []
+              });
+              success++;
+            } catch (err) {
+              console.warn(`Failed to import product "${p.Name}":`, err.response?.data?.message || err.message);
+            }
+          })
+        );
       }
       setSnack({ open: true, msg: `Successfully imported ${success} products!`, severity: 'success' });
       setTimeout(() => navigate('/products'), 1500);
@@ -220,9 +248,9 @@ const ProductCreate = () => {
   };
 
   const downloadCSVTemplate = () => {
-    const csvContent = "data:text/csv;charset=utf-8,Name,SKU,Category,Price,MRP,SellingPrice,Stock,Description\n"
-      + "Brass Puja Thali,BPT001,Puja Vessels,999,1200,999,50,Premium brass pooja plate\n"
-      + "Sandalwood Sticks,SWS002,Incense,299,350,299,100,Pure organic sandalwood";
+    const csvContent = "data:text/csv;charset=utf-8,Name,SKU,Category,Price,MRP,SellingPrice,Stock,Description,ImageURL\n"
+      + "Brass Puja Thali,BPT001,Puja Utensils,999,1200,999,50,Premium brass pooja plate,https://res.cloudinary.com/demo/image/upload/sample.jpg\n"
+      + "Sandalwood Sticks,SWS002,Incense & Dhoop,299,350,299,100,Pure organic sandalwood,https://res.cloudinary.com/demo/image/upload/sample.jpg";
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -295,9 +323,24 @@ const ProductCreate = () => {
                 <Typography variant="h4" fontWeight={700} sx={{ color: CLAY.maroon, mb: 2 }}>
                   Excel/CSV Catalog Import
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   Save hours of manual product entry. Download our standard CSV template, paste your product catalog lists, and drop the file below.
                 </Typography>
+
+                <Box sx={{ mb: 2.5, p: 2, bgcolor: `${CLAY.gold}05`, border: `1px solid ${CLAY.divider}`, borderRadius: '4px' }}>
+                  <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.5, color: CLAY.maroon }}>
+                    Required Column Headers:
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 1.5 }}>
+                    • <strong>Name</strong>, <strong>SKU</strong>, <strong>Price</strong>
+                  </Typography>
+                  <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.5, color: 'text.secondary' }}>
+                    Optional Column Headers:
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    • <strong>Category</strong>, <strong>MRP</strong>, <strong>SellingPrice</strong>, <strong>Stock</strong>, <strong>Description</strong>, <strong>ImageURL</strong>
+                  </Typography>
+                </Box>
                 
                 <Button
                   fullWidth
@@ -324,10 +367,10 @@ const ProductCreate = () => {
                     '&:hover': { bgcolor: `${CLAY.gold}0c` }
                   }}
                 >
-                  <input type="file" accept=".csv" hidden onChange={handleCSVUpload} />
+                  <input type="file" accept=".csv, .xlsx, .xls" hidden onChange={handleCSVUpload} />
                   <UploadIcon sx={{ fontSize: 40, color: CLAY.gold, mb: 1.5 }} />
                   <Typography fontWeight={700}>
-                    {excelFile ? excelFile.name : 'Upload Product CSV'}
+                    {excelFile ? excelFile.name : 'Upload Product CSV or Excel'}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
                     Supports UTF-8 formatted comma-separated sheets
@@ -389,6 +432,7 @@ const ProductCreate = () => {
                     <Table stickyHeader size="small">
                       <TableHead>
                         <TableRow>
+                          <TableCell>Image</TableCell>
                           <TableCell>SKU</TableCell>
                           <TableCell>Name</TableCell>
                           <TableCell>Price</TableCell>
@@ -397,22 +441,38 @@ const ProductCreate = () => {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {parsedProducts.map((p) => (
-                          <TableRow key={p.id} sx={{ opacity: p.isValid ? 1 : 0.5 }}>
-                            <TableCell>{p.SKU || '—'}</TableCell>
-                            <TableCell>{p.Name || '—'}</TableCell>
-                            <TableCell>₹{p.Price || '—'}</TableCell>
-                            <TableCell>{p.Stock || '0'}</TableCell>
-                            <TableCell>
-                              <Chip
-                                label={p.isValid ? 'Valid' : 'Error'}
-                                size="small"
-                                color={p.isValid ? 'success' : 'error'}
-                                sx={{ borderRadius: 0, fontSize: '0.65rem' }}
-                              />
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                        {parsedProducts.map((p) => {
+                          const imgUrl = p.ImageURL || p.ImageUrl || p.Image || p.image;
+                          return (
+                            <TableRow key={p.id} sx={{ opacity: p.isValid ? 1 : 0.5 }}>
+                              <TableCell>
+                                {imgUrl ? (
+                                  <Box
+                                    component="img"
+                                    src={imgUrl}
+                                    alt="Preview"
+                                    sx={{ width: 36, height: 36, objectFit: 'cover', borderRadius: '4px' }}
+                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                  />
+                                ) : (
+                                  <ImageIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
+                                )}
+                              </TableCell>
+                              <TableCell>{p.SKU || '—'}</TableCell>
+                              <TableCell>{p.Name || '—'}</TableCell>
+                              <TableCell>₹{p.Price || '—'}</TableCell>
+                              <TableCell>{p.Stock || '0'}</TableCell>
+                              <TableCell>
+                                <Chip
+                                  label={p.isValid ? 'Valid' : 'Error'}
+                                  size="small"
+                                  color={p.isValid ? 'success' : 'error'}
+                                  sx={{ borderRadius: 0, fontSize: '0.65rem' }}
+                                />
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </TableContainer>

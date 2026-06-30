@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design_system.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -49,17 +50,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Mock Image Banner
+            // Product Image Banner
             Container(
               height: 300,
-              color: AppColors.primaryGold.withValues(alpha: 0.04),
-              child: const Center(
-                child: Icon(
-                  Icons.spa_outlined,
-                  size: 100,
-                  color: AppColors.primaryGold,
-                ),
-              ),
+              color: AppColors.ivoryBackground,
+              child: product.images.isNotEmpty
+                  ? Image.network(
+                      getDisplayImageUrl(product.images[0].url),
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Center(
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            size: 64,
+                            color: AppColors.primaryGold.withValues(alpha: 0.4),
+                          ),
+                        );
+                      },
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.primaryGold.withValues(alpha: 0.5)),
+                          ),
+                        );
+                      },
+                    )
+                  : Center(
+                      child: Icon(
+                        Icons.image_outlined,
+                        size: 64,
+                        color: AppColors.primaryGold.withValues(alpha: 0.4),
+                      ),
+                    ),
             ),
             const SizedBox(height: 24),
             

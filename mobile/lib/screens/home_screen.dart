@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../widgets/design_system.dart';
 import 'categories_screen.dart';
 import 'product_list_screen.dart';
+import 'product_detail_screen.dart';
 import 'puja_kit_detail_screen.dart';
 import 'cart_screen.dart';
 import 'order_tracking_screen.dart';
@@ -32,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final productProvider = Provider.of<ProductProvider>(context, listen: false);
       productProvider.fetchCategories();
-      productProvider.fetchProducts(isFeatured: true);
+      productProvider.fetchProducts();
       productProvider.fetchPujaBuckets();
 
       final cartProvider = Provider.of<CartProvider>(context, listen: false);
@@ -167,27 +168,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
 
-            // Featured banner
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: MandalaBanner(
-                title: 'Festival Special',
-                subtitle: 'Exclusive puja kits for celebration',
-                gradientStart: AppColors.royalMaroon,
-                gradientEnd: AppColors.primaryGold,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProductListScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
             // Categories section
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -238,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 }
 
                 return SizedBox(
-                  height: 100,
+                  height: 125,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -266,6 +246,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 height: 70,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.primaryGold.withValues(alpha: 0.3),
+                                  ),
                                   gradient: LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -274,16 +257,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       AppColors.lotusPink.withValues(alpha: 0.2),
                                     ],
                                   ),
-                                  border: Border.all(
-                                    color: AppColors.primaryGold.withValues(alpha: 0.3),
-                                  ),
                                 ),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.spa_outlined,
-                                    color: AppColors.primaryGold,
-                                    size: 32,
-                                  ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(35),
+                                  child: category.image != null && category.image!.isNotEmpty
+                                      ? Image.network(
+                                          getDisplayImageUrl(category.image!),
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return const Center(
+                                              child: Icon(
+                                                Icons.spa_outlined,
+                                                color: AppColors.primaryGold,
+                                                size: 32,
+                                              ),
+                                            );
+                                          },
+                                        )
+                                      : const Center(
+                                          child: Icon(
+                                            Icons.spa_outlined,
+                                            color: AppColors.primaryGold,
+                                            size: 32,
+                                          ),
+                                        ),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -310,35 +307,120 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               },
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
-            // Features section
+            // Featured banner
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
+              child: MandalaBanner(
+                title: 'Festival Special',
+                subtitle: 'Exclusive puja kits for celebration',
+                gradientStart: AppColors.royalMaroon,
+                gradientEnd: AppColors.primaryGold,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProductListScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // All Products Section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SpiritualCard(
-                    icon: Icons.temple_hindu,
-                    title: 'Authentic Rituals',
-                    description: 'Curated for traditional ceremonies',
-                    accentColor: AppColors.lotusPink,
+                  Text(
+                    'All Products',
+                    style: textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 12),
-                  SpiritualCard(
-                    icon: Icons.spa,
-                    title: 'Premium Quality',
-                    description: 'Hand-selected sacred items',
-                    accentColor: AppColors.saffronRust,
-                  ),
-                  const SizedBox(height: 12),
-                  SpiritualCard(
-                    icon: Icons.local_shipping_outlined,
-                    title: 'Fast Delivery',
-                    description: 'Swift delivery to your doorstep',
-                    accentColor: AppColors.deepGold,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProductListScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'See More',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.deepGold,
+                      ),
+                    ),
                   ),
                 ],
               ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Consumer<ProductProvider>(
+              builder: (context, productProvider, child) {
+                if (productProvider.isLoading && productProvider.products.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.deepGold),
+                      ),
+                    ),
+                  );
+                }
+
+                if (productProvider.products.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      'No products available',
+                      style: GoogleFonts.inter(color: AppColors.outline),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.72,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                    itemCount: productProvider.products.length > 8 ? 8 : productProvider.products.length,
+                    itemBuilder: (context, index) {
+                      final product = productProvider.products[index];
+                      final imageUrl = product.images.isNotEmpty ? product.images[0].url : '';
+                      return ProductShowcaseCard(
+                        imagePath: imageUrl,
+                        productName: product.name,
+                        price: '₹${product.price.toStringAsFixed(0)}',
+                        rating: 4.5,
+                        reviews: 8,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailScreen(product: product),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 24),
@@ -420,6 +502,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 );
               },
+            ),
+
+            const SizedBox(height: 24),
+
+            // Features section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  SpiritualCard(
+                    icon: Icons.temple_hindu,
+                    title: 'Authentic Rituals',
+                    description: 'Curated for traditional ceremonies',
+                    accentColor: AppColors.lotusPink,
+                  ),
+                  const SizedBox(height: 12),
+                  SpiritualCard(
+                    icon: Icons.spa,
+                    title: 'Premium Quality',
+                    description: 'Hand-selected sacred items',
+                    accentColor: AppColors.saffronRust,
+                  ),
+                  const SizedBox(height: 12),
+                  SpiritualCard(
+                    icon: Icons.local_shipping_outlined,
+                    title: 'Fast Delivery',
+                    description: 'Swift delivery to your doorstep',
+                    accentColor: AppColors.deepGold,
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: 32),

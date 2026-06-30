@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#eae7e7",
+                        "on-background": "#1b1c1c",
+                        "surface-variant": "#e5e2e1",
+                        "on-surface-variant": "#424754",
+                        "surface-container-low": "#f6f3f2",
+                        "surface": "#fcf9f8",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#afc6ff",
+                        "secondary": "#6c5e00",
+                        "surface-container-highest": "#e5e2e1",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#004299",
+                        "inverse-surface": "#303030",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#e2c600",
+                        "on-secondary-fixed-variant": "#514700",
+                        "on-primary-fixed": "#001944",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#c2c6d6",
+                        "on-secondary-fixed": "#211b00",
+                        "on-tertiary-fixed-variant": "#005312",
+                        "surface-dim": "#dcd9d9",
+                        "tertiary": "#0b6b1d",
+                        "surface-container": "#f0eded",
+                        "on-surface": "#1b1c1c",
+                        "inverse-on-surface": "#f3f0ef",
+                        "secondary-container": "#fee019",
+                        "on-tertiary-container": "#f7fff1",
+                        "on-tertiary-fixed": "#002204",
+                        "surface-bright": "#fcf9f8",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#9df898",
+                        "tertiary-container": "#2e8534",
+                        "surface-tint": "#0059c8",
+                        "on-primary-container": "#fefcff",
+                        "error-container": "#ffdad6",
+                        "background": "#fcf9f8",
+                        "primary": "#0056c3",
+                        "primary-fixed-dim": "#afc6ff",
+                        "primary-container": "#1f6feb",
+                        "outline": "#727786",
+                        "tertiary-fixed-dim": "#82db7e",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#d9e2ff",
+                        "on-secondary-container": "#716300",
+                        "secondary-fixed": "#ffe338"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "container-margin": "12px",
+                        "stack-xs": "4px",
+                        "gutter": "8px",
+                        "section-gap": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "price-strike": ["Inter"],
+                        "price-main": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "price-strike": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "price-main": ["16px", {"lineHeight": "20px", "fontWeight": "700"}],
+                        "label-bold": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #F0F2F5; /* Tonal layer from style guidance */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-background min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-container-margin h-14 bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container shadow-sm">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined hover:bg-primary-container/20 p-2 rounded-full active:scale-95 transition-transform duration-150">menu</button>
+<h1 class="font-headline-md text-headline-md font-bold">ShopSwift</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="material-symbols-outlined hover:bg-primary-container/20 p-2 rounded-full active:scale-95 transition-transform duration-150">search</button>
+</div>
+</header>
+<main class="mt-14 p-container-margin">
+<!-- Delivery Address Bar -->
+<div class="bg-surface-container-lowest p-stack-md rounded-lg border border-outline-variant mb-gutter flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">location_on</span>
+<div>
+<p class="font-label-bold text-label-bold">Deliver to: <span class="font-normal">John Doe, 10001</span></p>
+</div>
+</div>
+<button class="text-primary font-label-bold border border-primary px-3 py-1 rounded-lg hover:bg-primary/5">CHANGE</button>
+</div>
+<!-- Cart Items List -->
+<section class="space-y-gutter">
+<!-- Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-md flex flex-col gap-4">
+<div class="flex gap-4">
+<div class="w-24 h-24 flex-shrink-0 bg-surface-container-high rounded overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional product shot of a high-end titanium mechanical keyboard with sleek RGB lighting, set against a clean, minimalist studio background. The lighting is soft and neutral, emphasizing the premium textures of the metal and keycaps. High-contrast marketplace style with sharp details and vibrant primary blue accents in the reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAukpGSnTm0-q7rxHj8AGnVsgz44rR5Oqkdy1krp62zjXGI6_J2xlsRQGDy1gp75j93h-i9GObe2C4BGQ4WpXjRYPesffGaR-6mIMBWLqbg4-0SJjys9Agug_aZs7tvLfvSFOfL04AUiv3uhS5AOs0CiYelCYZbXc7ri7PY1I6p8qsOO7osnMVJBNC7cAshCOa8uUiSw9CSRoCiTXFI5njUWFPDPee2l6ccv1PC9NR5CE99cOp4aoh-WFjTq6U7XkFsYAmKvoUmcAA"/>
+</div>
+<div class="flex-grow flex flex-col justify-between">
+<div>
+<h3 class="font-body-md text-on-surface line-clamp-2">Premium Mechanical Keyboard G-Series with RGB Backlit Titanium Chassis</h3>
+<p class="font-body-sm text-on-surface-variant mt-1">Space Grey, Wired</p>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-price-main text-price-main">$149.00</span>
+<span class="font-price-strike text-price-strike line-through text-on-surface-variant">$199.00</span>
+<span class="text-tertiary font-label-bold text-[10px]">25% OFF</span>
+</div>
+<p class="text-primary text-[10px] font-label-bold mt-1">with Bank Offer: 10% Extra Discount</p>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-outline-variant pt-3">
+<div class="flex items-center border border-outline-variant rounded-lg">
+<button class="px-3 py-1 text-on-surface-variant active:bg-surface-container-high">-</button>
+<span class="px-4 font-label-bold border-x border-outline-variant">1</span>
+<button class="px-3 py-1 text-primary font-bold active:bg-surface-container-high">+</button>
+</div>
+<div class="flex gap-4">
+<button class="text-on-surface-variant font-label-bold flex items-center gap-1 text-[11px] uppercase">
+<span class="material-symbols-outlined text-[16px]">bookmark</span> Save for later
+                        </button>
+<button class="text-on-surface-variant font-label-bold flex items-center gap-1 text-[11px] uppercase">
+<span class="material-symbols-outlined text-[16px]">delete</span> Remove
+                        </button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-md flex flex-col gap-4">
+<div class="flex gap-4">
+<div class="w-24 h-24 flex-shrink-0 bg-surface-container-high rounded overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close-up macro shot of premium wireless noise-canceling headphones in matte black. The product is placed on a soft grey reflective surface under bright, energetic commercial lighting. The aesthetic is modern and corporate, emphasizing durability and high-tech utility. Subtle blue highlights reflect off the metallic hinges." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdmzbe8birNFV_tZHV_145m3NDPgSx3EV97IjouuXUHbZwN-zuO63Ttp-0H9egXKsDL9GFCeCgqy8HWhm3D4ydpbSiyGnCnZauPKOeQeeuD1tBc548ZDb0HmuVX27NuB5i4jJrBTsDZIy3LWNmuP41Lr8Hu8fUxS7BgIGQkUcQEEkQQlpF1ZRgvjKAa5PunlZwpJPewkLdm2AGFmL81Pg7Kyze29tKVYc4rTXbapay4ggJx1Jiv1oNgkao5m37ac4uF3_FF0upcL4"/>
+</div>
+<div class="flex-grow flex flex-col justify-between">
+<div>
+<h3 class="font-body-md text-on-surface line-clamp-2">Noise-Cancelling Wireless Pro Headphones - 40h Battery</h3>
+<p class="font-body-sm text-on-surface-variant mt-1">Midnight Black</p>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-price-main text-price-main">$299.00</span>
+<span class="font-price-strike text-price-strike line-through text-on-surface-variant">$349.00</span>
+<span class="text-tertiary font-label-bold text-[10px]">14% OFF</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-outline-variant pt-3">
+<div class="flex items-center border border-outline-variant rounded-lg">
+<button class="px-3 py-1 text-on-surface-variant active:bg-surface-container-high">-</button>
+<span class="px-4 font-label-bold border-x border-outline-variant">1</span>
+<button class="px-3 py-1 text-primary font-bold active:bg-surface-container-high">+</button>
+</div>
+<div class="flex gap-4">
+<button class="text-on-surface-variant font-label-bold flex items-center gap-1 text-[11px] uppercase">
+<span class="material-symbols-outlined text-[16px]">bookmark</span> Save for later
+                        </button>
+<button class="text-on-surface-variant font-label-bold flex items-center gap-1 text-[11px] uppercase">
+<span class="material-symbols-outlined text-[16px]">delete</span> Remove
+                        </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Coupons & Offers -->
+<section class="mt-gutter bg-surface-container-lowest p-stack-md border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">sell</span>
+<span class="font-body-md">Apply Coupons</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</section>
+<!-- Price Details -->
+<section class="mt-gutter bg-surface-container-lowest p-stack-md border border-outline-variant">
+<h2 class="font-label-bold text-on-surface-variant uppercase text-[11px] mb-4">Price Details (2 Items)</h2>
+<div class="space-y-3">
+<div class="flex justify-between font-body-md">
+<span>Total MRP</span>
+<span>$548.00</span>
+</div>
+<div class="flex justify-between font-body-md">
+<span>Discount on MRP</span>
+<span class="text-tertiary">-$100.00</span>
+</div>
+<div class="flex justify-between font-body-md">
+<span>Coupon Discount</span>
+<span class="text-primary cursor-pointer">Apply Coupon</span>
+</div>
+<div class="flex justify-between font-body-md border-b border-dashed border-outline-variant pb-3">
+<span>Delivery Charges</span>
+<span class="text-tertiary">FREE</span>
+</div>
+<div class="flex justify-between font-headline-md py-1">
+<span>Total Amount</span>
+<span>$448.00</span>
+</div>
+</div>
+<p class="text-tertiary font-label-bold text-[11px] mt-4">You will save $100.00 on this order</p>
+</section>
+<!-- Safe Checkout Assurance -->
+<div class="mt-section-gap flex flex-col items-center justify-center gap-2 opacity-60">
+<span class="material-symbols-outlined text-on-surface-variant">verified_user</span>
+<p class="font-label-bold text-[10px] text-center uppercase tracking-wider">Safe and Secure Payments. 100% Authentic products.</p>
+</div>
+</main>
+<!-- Fixed Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 w-full z-50 bg-surface shadow-[0_-4px_10px_rgba(0,0,0,0.05)] px-container-margin py-3 flex items-center justify-between border-t border-outline-variant">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md">$448.00</span>
+<button class="text-primary text-[11px] font-label-bold text-left uppercase">View Details</button>
+</div>
+<button class="bg-primary text-on-primary px-10 py-3 rounded-lg font-label-bold text-headline-md uppercase shadow-lg active:scale-95 transition-all">
+            Place Order
+        </button>
+</div>
+<!-- Bottom Navigation Bar Shell (Suppressed on focused screens, but here for context if needed for global navigation) -->
+<nav class="hidden">
+<!-- Navigation Drawer placeholder -->
+</nav>
+<script>
+        // Micro-interaction for quantity selectors
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const span = this.parentElement.querySelector('span');
+                if (!span) return;
+                
+                let val = parseInt(span.innerText);
+                if (this.innerText === '+') {
+                    span.innerText = val + 1;
+                } else if (this.innerText === '-' && val > 1) {
+                    span.innerText = val - 1;
+                }
+            });
+        });
+
+        // Toggle sticky header shadow on scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 10) {
+                header.classList.add('shadow-md');
+            } else {
+                header.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body></html>

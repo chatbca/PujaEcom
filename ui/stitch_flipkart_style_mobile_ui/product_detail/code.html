@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ShopSwift - Premium Smartphone Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#eae7e7",
+                        "on-background": "#1b1c1c",
+                        "surface-variant": "#e5e2e1",
+                        "on-surface-variant": "#424754",
+                        "surface-container-low": "#f6f3f2",
+                        "surface": "#fcf9f8",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#afc6ff",
+                        "secondary": "#6c5e00",
+                        "surface-container-highest": "#e5e2e1",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#004299",
+                        "inverse-surface": "#303030",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#e2c600",
+                        "on-secondary-fixed-variant": "#514700",
+                        "on-primary-fixed": "#001944",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#c2c6d6",
+                        "on-secondary-fixed": "#211b00",
+                        "on-tertiary-fixed-variant": "#005312",
+                        "surface-dim": "#dcd9d9",
+                        "tertiary": "#0b6b1d",
+                        "surface-container": "#f0eded",
+                        "on-surface": "#1b1c1c",
+                        "inverse-on-surface": "#f3f0ef",
+                        "secondary-container": "#fee019",
+                        "on-tertiary-container": "#f7fff1",
+                        "on-tertiary-fixed": "#002204",
+                        "surface-bright": "#fcf9f8",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#9df898",
+                        "tertiary-container": "#2e8534",
+                        "surface-tint": "#0059c8",
+                        "on-primary-container": "#fefcff",
+                        "error-container": "#ffdad6",
+                        "background": "#fcf9f8",
+                        "primary": "#0056c3",
+                        "primary-fixed-dim": "#afc6ff",
+                        "primary-container": "#1f6feb",
+                        "outline": "#727786",
+                        "tertiary-fixed-dim": "#82db7e",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#d9e2ff",
+                        "on-secondary-container": "#716300",
+                        "secondary-fixed": "#ffe338"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "container-margin": "12px",
+                        "stack-xs": "4px",
+                        "gutter": "8px",
+                        "section-gap": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "price-strike": ["Inter"],
+                        "price-main": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "price-strike": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "price-main": ["16px", {"lineHeight": "20px", "fontWeight": "700"}],
+                        "label-bold": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .fill-icon { font-variation-settings: 'FILL' 1; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#F0F2F5] text-on-background font-body-md min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-container-margin h-14 bg-primary shadow-sm">
+<div class="flex items-center gap-4">
+<button class="text-on-primary p-1 hover:bg-primary-container/20 transition-transform active:scale-95">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">ShopSwift</h1>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-on-primary p-1 hover:bg-primary-container/20 transition-transform active:scale-95">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="text-on-primary p-1 hover:bg-primary-container/20 transition-transform active:scale-95">
+<span class="material-symbols-outlined">shopping_cart</span>
+</button>
+</div>
+</header>
+<main class="pt-14">
+<!-- Hero Gallery Section -->
+<section class="bg-surface relative group">
+<div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-[400px]">
+<div class="flex-none w-full snap-start flex items-center justify-center p-container-margin">
+<img class="h-full object-contain" data-alt="A high-end smartphone with a sleek obsidian black finish is showcased against a minimalist architectural background. The lighting is dramatic and cinematic, highlighting the curved glass edges and the multi-lens camera module. The image uses a cool, professional color palette of deep grays and sharp highlights, reflecting a modern corporate aesthetic. It emphasizes the premium build quality and advanced technology of the device." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3_VsOng2ggZ-cZ-4J4W9psf2Y0sIQi-gHSqj44P5RzOUYKrtSU2P5fCNyrB_2-jPYRYM8EJMsvnTWNJsvTnBKW5_WFRA_Z2ApYrhnTvU9gYcZHK_9Bn9HcQg8Sn2mbfcD166QY2DE2o9Honm7vJpWpS-GwOcj348VoWJsGkoeVfoAqam116aN474stclJA57Majl8pz858XVX0W-iD4olGrs51FtmWttV5Eg6iLinJ6g9IhSF_QHDnqt9SNWTHkhsrjAjS5kvtN8"/>
+</div>
+<div class="flex-none w-full snap-start flex items-center justify-center p-container-margin">
+<img class="h-full object-contain" data-alt="A close-up macro shot of a smartphone's dynamic display showing a vibrant abstract wallpaper. The screen glows with brilliant blues and deep blacks, illustrating high contrast and professional color accuracy. The setting is clean and high-key with soft diffused lighting, maintaining a pristine and high-end feel. The composition is focused on the edge-to-edge display and the tiny front-facing camera punch-hole." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALFUJWRv_qeEHg8ZQxQM1o5-mzJGO8z2qoM4mcj_8wsx4G5P-Q30Icbi_43JavYtibd0ljbfZWl7rvHGmdUTLigBSL1ya-op_ZySNDyV_FqZZp4-BUi7ErYz3YOb0p6aH8t5sECYYKzpgKrbRcu9dQ75UVDl-JeVLqyYBPKPtWYo_HppZffWh4oY894D7dGJYWAW98kEUUG1_WV2sDbvqpdcmOoVLkDK-9WDAeFiUjvdtG4yXO4BIThW5jNVaWwvvdwpYHgbf4oVI"/>
+</div>
+<div class="flex-none w-full snap-start flex items-center justify-center p-container-margin">
+<img class="h-full object-contain" data-alt="The side profile of a thin, elegant smartphone held in a professional's hand, showcasing the matte titanium frame. The background is a soft-focus modern office interior with subtle wood textures and warm ambient lighting. The overall mood is sophisticated and reliable, targeting a business-oriented audience. The metallic finish of the phone reflects the surrounding environment with high detail and clarity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDbYc6hNnHAqAvGt7qatnculigUUDm1WdPXGuQIzpTHqZaIP0BR36zNMf5Nf04Rni2jJQTRRwSg2nHJwao74lHMONJgw_u-PJ2HttmoVB_PcM3kqJ4exPT5PyZftyYVPFbS5IJxIe-Ipq64LJrEd0CFaP-rExfhU6ZmeGGFF9aB6Bu01utCeV9pDilNC9unJDknIOYIbGI2gPo0aVeSbVkD_455syvl2kK03xZewpIxMFGZDV9my2bJp1WPSPqEFnsyRMfk4o-axY"/>
+</div>
+</div>
+<!-- Pagination Indicator -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Share/Wishlist -->
+<div class="absolute top-4 right-4 flex flex-col gap-2">
+<button class="w-10 h-10 rounded-full bg-surface shadow-md flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">share</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface shadow-md flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+</div>
+</section>
+<!-- Product Summary Container -->
+<section class="p-container-margin bg-surface border-t border-outline-variant">
+<div class="flex items-center gap-1 mb-1">
+<span class="text-primary font-label-bold text-label-bold tracking-wider">PREMIUM EDITION</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-background mb-2">SwiftPhone X Ultra - 5G, 256GB, Obsidian Black (12GB RAM)</h2>
+<div class="flex items-center gap-3 mb-4">
+<div class="bg-tertiary px-2 py-0.5 rounded-sm flex items-center gap-1">
+<span class="text-on-tertiary font-label-bold text-[11px]">4.8</span>
+<span class="material-symbols-outlined text-[12px] text-on-tertiary fill-icon">star</span>
+</div>
+<span class="text-on-surface-variant font-body-sm text-body-sm">12,482 Ratings &amp; 2,103 Reviews</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-price-main text-[28px] text-on-background">₹84,999</span>
+<span class="font-price-strike text-price-strike text-on-surface-variant line-through">₹99,999</span>
+<span class="text-tertiary font-label-bold text-label-bold">15% OFF</span>
+</div>
+<p class="text-on-surface-variant font-body-sm text-body-sm mt-1">Inclusive of all taxes</p>
+</section>
+<!-- Bank Offers & Promos -->
+<section class="mt-2 p-container-margin bg-surface border-y border-outline-variant">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-primary">local_offer</span>
+<h3 class="font-headline-md text-headline-md">Special Offers</h3>
+</div>
+<div class="flex overflow-x-auto gap-stack-md no-scrollbar">
+<div class="flex-none w-64 p-3 border border-primary/20 bg-primary/5 rounded-xl">
+<span class="font-label-bold text-primary block mb-1">Bank Offer</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight">Flat ₹5,000 instant discount on ShopSwift HDFC Bank Credit Cards.</p>
+</div>
+<div class="flex-none w-64 p-3 border border-outline-variant rounded-xl">
+<span class="font-label-bold text-on-surface-variant block mb-1">No Cost EMI</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight">Upto 12 months No Cost EMI on all major credit cards from ₹7,083/mo.</p>
+</div>
+<div class="flex-none w-64 p-3 border border-outline-variant rounded-xl">
+<span class="font-label-bold text-on-surface-variant block mb-1">Exchange Offer</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight">Get up to ₹25,000 off by exchanging your old smartphone.</p>
+</div>
+</div>
+</section>
+<!-- Product Specs Bento Grid -->
+<section class="mt-2 p-container-margin bg-surface border-y border-outline-variant">
+<h3 class="font-headline-md text-headline-md mb-4">Key Specifications</h3>
+<div class="grid grid-cols-2 gap-gutter">
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-1">memory</span>
+<span class="font-label-bold text-[10px] text-on-surface-variant uppercase">Processor</span>
+<span class="font-body-md text-body-md font-semibold">SwiftCore A1</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-1">camera</span>
+<span class="font-label-bold text-[10px] text-on-surface-variant uppercase">Camera</span>
+<span class="font-body-md text-body-md font-semibold">108MP + 12MP</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-1">battery_charging_full</span>
+<span class="font-label-bold text-[10px] text-on-surface-variant uppercase">Battery</span>
+<span class="font-body-md text-body-md font-semibold">5000 mAh</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-1">screenshot</span>
+<span class="font-label-bold text-[10px] text-on-surface-variant uppercase">Display</span>
+<span class="font-body-md text-body-md font-semibold">6.7" AMOLED</span>
+</div>
+</div>
+<!-- Full Specs Table -->
+<div class="mt-6">
+<div class="flex justify-between items-center mb-2">
+<h4 class="font-label-bold text-on-surface-variant">General Details</h4>
+</div>
+<table class="w-full text-left font-body-sm text-body-sm border-collapse">
+<tbody>
+<tr class="border-b border-outline-variant">
+<td class="py-2 w-1/3 text-on-surface-variant">Model Name</td>
+<td class="py-2 text-on-surface">SwiftPhone X Ultra</td>
+</tr>
+<tr class="border-b border-outline-variant">
+<td class="py-2 text-on-surface-variant">Network Type</td>
+<td class="py-2 text-on-surface">5G, 4G VOLTE, 4G, 3G, 2G</td>
+</tr>
+<tr class="border-b border-outline-variant">
+<td class="py-2 text-on-surface-variant">SIM Type</td>
+<td class="py-2 text-on-surface">Dual Sim (Nano + eSIM)</td>
+</tr>
+<tr>
+<td class="py-2 text-on-surface-variant">Warranty</td>
+<td class="py-2 text-on-surface">1 Year Brand Warranty</td>
+</tr>
+</tbody>
+</table>
+<button class="w-full text-center py-3 text-primary font-label-bold border-t border-outline-variant mt-2">
+                    View All Specifications
+                </button>
+</div>
+</section>
+<!-- Reviews Highlights -->
+<section class="mt-2 p-container-margin bg-surface border-y border-outline-variant">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-headline-md text-headline-md">Ratings &amp; Reviews</h3>
+<button class="bg-white border border-outline px-4 py-1.5 rounded-lg font-label-bold text-primary">Rate Product</button>
+</div>
+<div class="flex gap-4 items-center mb-6">
+<div class="text-center">
+<div class="text-[32px] font-bold leading-none">4.8</div>
+<div class="flex text-tertiary mt-1">
+<span class="material-symbols-outlined text-[16px] fill-icon">star</span>
+<span class="material-symbols-outlined text-[16px] fill-icon">star</span>
+<span class="material-symbols-outlined text-[16px] fill-icon">star</span>
+<span class="material-symbols-outlined text-[16px] fill-icon">star</span>
+<span class="material-symbols-outlined text-[16px] fill-icon">star_half</span>
+</div>
+<span class="text-[10px] text-on-surface-variant block mt-1">12K ratings</span>
+</div>
+<div class="flex-1 space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-[10px] w-2">5</span>
+<div class="h-1.5 flex-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[85%]"></div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] w-2">4</span>
+<div class="h-1.5 flex-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[10%]"></div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] w-2">3</span>
+<div class="h-1.5 flex-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container w-[3%]"></div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] w-2">2</span>
+<div class="h-1.5 flex-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-error w-[1%]"></div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] w-2">1</span>
+<div class="h-1.5 flex-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-error w-[1%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Single Review -->
+<div class="space-y-4">
+<div class="p-3 bg-surface-container-low rounded-xl">
+<div class="flex items-center gap-2 mb-2">
+<div class="bg-tertiary px-1.5 py-0.5 rounded-sm flex items-center gap-1">
+<span class="text-on-tertiary font-label-bold text-[10px]">5</span>
+<span class="material-symbols-outlined text-[10px] text-on-tertiary fill-icon">star</span>
+</div>
+<span class="font-label-bold text-on-surface">Perfect Device</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mb-2">The camera quality is absolutely mind-blowing. Especially the night mode and the display brightness. Battery lasts easily for a day and a half with heavy usage.</p>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-[10px]">
+<span>Siddharth M.</span>
+<span class="material-symbols-outlined text-[12px] text-tertiary fill-icon">verified</span>
+<span>Certified Buyer</span>
+<span class="ml-auto">2 days ago</span>
+</div>
+</div>
+</div>
+<button class="w-full text-center py-4 text-primary font-label-bold mt-2">
+                Show All Reviews (2,103)
+            </button>
+</section>
+</main>
+<!-- Sticky Bottom CTA -->
+<div class="fixed bottom-0 left-0 w-full bg-surface shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50 p-3 flex gap-3 md:hidden border-t border-outline-variant">
+<button class="flex-1 h-12 rounded-lg border border-primary text-primary font-bold transition-transform active:scale-95 bg-white">
+            Add to Cart
+        </button>
+<button class="flex-[1.5] h-12 rounded-lg bg-primary text-white font-bold transition-transform active:scale-95 shadow-md">
+            Buy Now
+        </button>
+</div>
+<!-- BottomNavBar for context navigation (suppressed based on task focus, but kept for shell requirement logic if user wanted home navigation) -->
+<!-- In a detail page, navigation is usually secondary to the buy action, hence the sticky CTAs above. -->
+<script>
+        // Simple micro-interaction for horizontal gallery scroll indicator
+        const gallery = document.querySelector('.snap-x');
+        const dots = document.querySelectorAll('.rounded-full.bg-primary, .rounded-full.bg-outline-variant');
+        
+        gallery.addEventListener('scroll', () => {
+            const scrollIndex = Math.round(gallery.scrollLeft / gallery.clientWidth);
+            dots.forEach((dot, idx) => {
+                if(idx === scrollIndex) {
+                    dot.classList.replace('bg-outline-variant', 'bg-primary');
+                    dot.classList.add('w-4');
+                } else {
+                    dot.classList.replace('bg-primary', 'bg-outline-variant');
+                    dot.classList.remove('w-4');
+                }
+            });
+        });
+
+        // Initialize active state logic for the "Shop" context
+        document.addEventListener('DOMContentLoaded', () => {
+            // Optional: Handle any dynamic content injection or analytics
+        });
+    </script>
+</body></html>

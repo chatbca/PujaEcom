@@ -49,9 +49,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     if (!mounted) return;
 
-    // Navigate to appropriate screen
-    // If not logged in, show landing page first, then login
-    final nextScreen = isLoggedIn ? const HomeScreen() : const LandingPage();
+    // Navigate to appropriate screen (always go to HomeScreen so products show up immediately)
+    const nextScreen = HomeScreen();
 
     Navigator.pushReplacement(
       context,
