@@ -107,7 +107,14 @@ class ProductProvider extends ChangeNotifier {
       final response = await _api.get('/puja-buckets/$id');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        return PujaBucket.fromJson(data['pujaBucket'] ?? data['data'] ?? data);
+        // API returns { status, data: { pujaBucket: {...} } }
+        final bucketJson = (data['data'] is Map ? data['data']['pujaBucket'] : null)
+            ?? data['pujaBucket']
+            ?? data['data'];
+        if (bucketJson is Map<String, dynamic>) {
+          return PujaBucket.fromJson(bucketJson);
+        }
+        debugPrint('getPujaBucketDetails: unexpected shape: $data');
       }
     } catch (e) {
       debugPrint('Error getting puja bucket details: $e');

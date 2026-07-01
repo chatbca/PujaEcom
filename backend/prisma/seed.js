@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('--- STARTING DATABASE SEEDING ---');
 
-  // 1. Seed Admin User
+  // 1. Seed Admin Users
   const adminEmail = 'admin@pujaapp.com';
   const adminPassword = 'Admin@123';
   const salt = await bcrypt.genSalt(10);
@@ -28,6 +28,27 @@ async function main() {
     },
   });
   console.log(`✅ Admin User Upserted successfully. User ID: ${adminUser.id}`);
+
+  // Seed Neelanjan Admin User
+  const neelanjanEmail = 'neelanjanv08@gmail.com';
+  const neelanjanPassword = 'Admin@123';
+  const hashedNeelanjanPassword = await bcrypt.hash(neelanjanPassword, salt);
+  console.log(`Seeding Neelanjan Admin User: ${neelanjanEmail}...`);
+  const neelanjanAdmin = await prisma.user.upsert({
+    where: { email: neelanjanEmail },
+    update: {
+      name: 'Neelanjan Admin',
+      password: hashedNeelanjanPassword,
+      role: 'ADMIN',
+    },
+    create: {
+      name: 'Neelanjan Admin',
+      email: neelanjanEmail,
+      password: hashedNeelanjanPassword,
+      role: 'ADMIN',
+    },
+  });
+  console.log(`✅ Neelanjan Admin User Upserted successfully. User ID: ${neelanjanAdmin.id}`);
 
   // 2. Seed Regular Test User
   const userEmail = 'user@pujaapp.com';

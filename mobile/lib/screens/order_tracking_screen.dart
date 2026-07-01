@@ -28,10 +28,16 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       final response = await _api.get('/orders/my-orders');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = data['orders'] as List? ?? data['data'] as List? ?? [];
-        setState(() {
-          _orders = list.map((o) => Order.fromJson(o)).toList();
-        });
+        // API returns { status, data: { orders: [...] } }
+        final List? list = (data['data'] is Map ? data['data']['orders'] : null)
+            ?? (data['orders'] as List?);
+        if (list != null) {
+          setState(() {
+            _orders = list.map((o) => Order.fromJson(o as Map<String, dynamic>)).toList();
+          });
+        }
+      } else {
+        debugPrint('Order API returned ${response.statusCode}: ${response.body}');
       }
     } catch (e) {
       debugPrint('Error loading user orders: $e');

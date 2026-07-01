@@ -8,5 +8,7 @@ router.use(protect, restrictTo('ADMIN'));
 
 router.get('/dashboard', adminController.getDashboardOverview);
 router.get('/dashboard/overview', adminController.getDashboardOverview);
+router.get('/finance', adminController.getFinanceOverview);
 
 module.exports = router;
+

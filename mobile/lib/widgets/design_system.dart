@@ -2,15 +2,46 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:flutter/foundation.dart";
 import "../theme/app_theme.dart";
+import "dart:convert";
+import "package:crypto/crypto.dart";
+
+String getDirectWikimediaUrl(String url) {
+  if (!url.contains('Special:FilePath/')) return url;
+  try {
+    const pathPart = 'Special:FilePath/';
+    final index = url.indexOf(pathPart);
+    var filename = Uri.decodeComponent(url.substring(index + pathPart.length));
+    
+    // Replace spaces with underscores
+    filename = filename.replaceAll(' ', '_');
+    
+    // Compute MD5 hash of the filename
+    final bytes = utf8.encode(filename);
+    final digest = md5.convert(bytes);
+    final hashStr = digest.toString();
+    
+    final f = hashStr[0];
+    final ff = hashStr.substring(0, 2);
+    final encodedFilename = Uri.encodeComponent(filename);
+    
+    return 'https://upload.wikimedia.org/wikipedia/commons/$f/$ff/$encodedFilename';
+  } catch (e) {
+    return url;
+  }
+}
 
 String getDisplayImageUrl(String url) {
   if (url.isEmpty) return '';
+  
+  // Resolve Wikimedia FilePath redirects to direct upload URLs
+  final directUrl = getDirectWikimediaUrl(url);
+  
   if (kIsWeb) {
-    if (url.startsWith('http') && !url.contains('localhost') && !url.contains('127.0.0.1')) {
-      return 'https://images.weserv.nl/?url=${Uri.encodeComponent(url)}';
+    if (directUrl.startsWith('http') && !directUrl.contains('localhost') && !directUrl.contains('127.0.0.1')) {
+      return 'https://images.weserv.nl/?url=${Uri.encodeComponent(directUrl)}';
     }
   }
-  return url;
+  return directUrl;
 }
 
 class SacredButton extends StatelessWidget {

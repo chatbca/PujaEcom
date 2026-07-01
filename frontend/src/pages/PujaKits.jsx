@@ -32,18 +32,54 @@ const PujaKits = () => {
   const [items, setItems]           = useState([]);
   const [productSearch, setProductSearch] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
 
   useEffect(() => {
-    if (productSearch.trim()) {
-      setFilteredProducts(products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())));
-    } else {
-      setFilteredProducts([]);
+    const delayDebounce = setTimeout(async () => {
+      const term = productSearch.trim();
+      try {
+        const url = term 
+          ? `/products?search=${encodeURIComponent(term)}&limit=20` 
+          : `/products?limit=20`;
+        const res = await api.get(url);
+        setFilteredProducts(res.data.data?.products || []);
+      } catch (err) {
+        console.error('Error searching products:', err);
+        setFilteredProducts([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounce);
+  }, [productSearch]);
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await api.post('/media/upload', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (res.data?.data?.url) {
+        setKitImage(res.data.data.url);
+        setSnack({ open: true, msg: 'Image uploaded to Cloudinary!', severity: 'success' });
+      } else {
+        throw new Error('Failed to get URL');
+      }
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      setSnack({ open: true, msg: err.response?.data?.message || 'Error uploading image', severity: 'error' });
+    } finally {
+      setUploadingImage(false);
     }
-  }, [productSearch, products]);
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -100,8 +136,16 @@ const PujaKits = () => {
   const removeItem = (productId) => setItems(items.filter(i => i.productId !== productId));
 
   const saveKit = async () => {
-    if (!kitName || items.length === 0) {
-      setSnack({ open: true, msg: 'Kit name and at least 1 item required', severity: 'error' });
+    if (!kitName || kitName.trim().length < 2) {
+      setSnack({ open: true, msg: 'Kit name must be at least 2 characters', severity: 'error' });
+      return;
+    }
+    if (!kitDesc || kitDesc.trim().length < 10) {
+      setSnack({ open: true, msg: 'Description must be at least 10 characters', severity: 'error' });
+      return;
+    }
+    if (items.length === 0) {
+      setSnack({ open: true, msg: 'At least 1 item is required in the kit', severity: 'error' });
       return;
     }
     setSaving(true);
@@ -237,7 +281,31 @@ const PujaKits = () => {
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <TextField label={t('pujaKits.name')} fullWidth value={kitName} onChange={e => setKitName(e.target.value)} />
                 <TextField label={t('pujaKits.description')} fullWidth multiline rows={2} value={kitDesc} onChange={e => setKitDesc(e.target.value)} />
-                <TextField label="Banner Image URL" fullWidth value={kitImage} onChange={e => setKitImage(e.target.value)} placeholder="https://..." />
+                <Box>
+                  <TextField 
+                    label="Banner Image URL" 
+                    fullWidth 
+                    value={kitImage} 
+                    onChange={e => setKitImage(e.target.value)} 
+                    placeholder="https://..." 
+                    sx={{ mb: 1.5 }}
+                  />
+                  <Button
+                    variant="outlined"
+                    component="label"
+                    disabled={uploadingImage}
+                    fullWidth
+                    sx={{ textTransform: 'none', borderStyle: 'dashed', borderRadius: '8px' }}
+                  >
+                    {uploadingImage ? 'Uploading to Cloudinary...' : 'Or Upload Local Image File'}
+                    <input
+                      type="file"
+                      hidden
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                    />
+                  </Button>
+                </Box>
 
                 <Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
@@ -277,28 +345,44 @@ const PujaKits = () => {
               </Typography>
 
               {/* Product Search */}
-              <Box sx={{ position: 'relative', mb: 2 }}>
+              <Box sx={{ mb: 2.5 }}>
                 <TextField
                   fullWidth size="small"
                   placeholder={t('pujaKits.searchProduct')}
                   value={productSearch}
                   onChange={e => setProductSearch(e.target.value)}
                   InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: CLAY.warmGrey }} /></InputAdornment> }}
+                  sx={{ mb: 1.5 }}
                 />
-                {filteredProducts.length > 0 && (
-                  <ClayCard sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, maxHeight: 200, overflowY: 'auto', mt: 0.5 }}>
-                    {filteredProducts.slice(0, 8).map(p => (
+                <Box sx={{ border: `1.5px solid ${CLAY.gold}30`, borderRadius: '12px', maxHeight: 150, overflowY: 'auto', bgcolor: '#fff' }}>
+                  {filteredProducts.length === 0 ? (
+                    <Box sx={{ p: 2, textAlign: 'center', color: CLAY.warmGrey }}>
+                      <Typography variant="body2">No products found</Typography>
+                    </Box>
+                  ) : (
+                    filteredProducts.map(p => (
                       <Box
                         key={p.id}
                         onClick={() => addProduct(p)}
-                        sx={{ px: 2, py: 1.25, cursor: 'pointer', borderBottom: `1px solid ${CLAY.divider}`, '&:hover': { bgcolor: CLAY.goldPale || '#FBF2D0' }, '&:last-child': { borderBottom: 'none' } }}
+                        sx={{ 
+                          px: 2, py: 1.25, cursor: 'pointer', borderBottom: `1px solid ${CLAY.divider}`, 
+                          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                          transition: 'background-color 0.2s',
+                          '&:hover': { bgcolor: CLAY.goldPale || '#FBF2D0' }, 
+                          '&:last-child': { borderBottom: 'none' } 
+                        }}
                       >
-                        <Typography variant="body2" fontWeight={600}>{p.name}</Typography>
-                        <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>₹{Number(p.sellingPrice || p.price).toLocaleString('en-IN')}</Typography>
+                        <Box sx={{ minWidth: 0, flex: 1, mr: 1.5 }}>
+                          <Typography variant="body2" fontWeight={600} noWrap>{p.name}</Typography>
+                          <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>SKU: {p.sku}</Typography>
+                        </Box>
+                        <Typography variant="body2" fontWeight={700} sx={{ color: CLAY.maroon, flexShrink: 0 }}>
+                          ₹{Number(p.sellingPrice || p.price).toLocaleString('en-IN')}
+                        </Typography>
                       </Box>
-                    ))}
-                  </ClayCard>
-                )}
+                    ))
+                  )}
+                </Box>
               </Box>
 
               {/* Kit Items Preview */}

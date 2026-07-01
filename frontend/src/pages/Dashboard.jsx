@@ -105,7 +105,7 @@ const Dashboard = () => {
     { title: t('dashboard.pendingOrders'),   value: data.pendingOrders,         growth: -3,  icon: <HourglassEmpty />, iconColor: CLAY.maroon },
     { title: t('dashboard.activeCustomers'), value: data.activeCustomers,       growth: 8,   icon: <People />,         iconColor: CLAY.indigo },
     { title: t('dashboard.lowStock'),        value: data.inventoryAlerts,       growth: null, icon: <Warning />,       iconColor: '#E67E22' },
-    { title: t('dashboard.activeOffers'),    value: 6,                          growth: null, icon: <LocalOffer />,    iconColor: '#27AE60' },
+    { title: t('dashboard.activeOffers'),    value: data.activeOffers ?? 0,    growth: null, icon: <LocalOffer />,    iconColor: '#27AE60' },
   ] : [];
 
   return (
@@ -319,20 +319,16 @@ const Dashboard = () => {
             </Typography>
             {loading
               ? Array(5).fill(0).map((_, i) => <Skeleton key={i} height={52} sx={{ mb: 1, borderRadius: 2 }} />)
-              : [
-                  { id: 'ORD-4201', customer: 'Rohan Sharma',  total: 1840, status: 'CONFIRMED' },
-                  { id: 'ORD-4200', customer: 'Priya Menon',   total: 720,  status: 'DELIVERED' },
-                  { id: 'ORD-4199', customer: 'Satish Kumar',  total: 500,  status: 'PENDING' },
-                  { id: 'ORD-4198', customer: 'Ananya Iyer',   total: 2350, status: 'PACKED' },
-                  { id: 'ORD-4197', customer: 'Deepak Reddy',  total: 980,  status: 'CANCELLED' },
-                ].map((order) => (
+              : (data?.recentOrders || []).length === 0
+                ? <Typography variant="body2" sx={{ color: CLAY.warmGrey, textAlign: 'center', py: 3 }}>No orders yet</Typography>
+                : (data?.recentOrders || []).map((order) => (
                   <Box key={order.id} sx={{
                     display: 'flex', alignItems: 'center', gap: 1.5,
                     py: 1.25, borderBottom: `1px solid ${CLAY.divider}`,
                     '&:last-child': { borderBottom: 'none' },
                   }}>
                     <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: `${CLAY.gold}20`, color: CLAY.maroon, fontWeight: 700 }}>
-                      {order.customer.charAt(0)}
+                      {(order.customer || '?').charAt(0)}
                     </Avatar>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography variant="body2" fontWeight={600} noWrap>{order.id}</Typography>
@@ -340,7 +336,7 @@ const Dashboard = () => {
                     </Box>
                     <Box sx={{ textAlign: 'right' }}>
                       <Typography variant="body2" fontWeight={700} sx={{ color: CLAY.maroon }}>
-                        ₹{order.total.toLocaleString('en-IN')}
+                        ₹{Number(order.total || 0).toLocaleString('en-IN')}
                       </Typography>
                       <StatusChip status={order.status} />
                     </Box>

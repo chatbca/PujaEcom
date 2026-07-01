@@ -1,39 +1,73 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Box, Typography, Grid, Button, Chip, IconButton, Tooltip,
-  Alert, TextField, InputAdornment, Dialog, DialogTitle,
-  DialogContent, DialogActions,
+  Box, Typography, Grid, Button, Chip, IconButton,
+  Alert, TextField, Dialog, DialogTitle, DialogContent, DialogActions,
+  Skeleton, Snackbar, Switch, FormControlLabel, MenuItem,
 } from '@mui/material';
-import { Add, Delete, Link, DragIndicator, Edit, Star as StarIcon, Whatshot as WhatshotIcon, TrendingUp as TrendingUpIcon, Spa as SpaIcon, LocalOffer as LocalOfferIcon, Home as HomeIcon, Collections as ImageIcon } from '@mui/icons-material';
+import { Add, Delete, DragIndicator as DragIcon, Star as StarIcon, Whatshot as WhatshotIcon, TrendingUp as TrendingUpIcon, Spa as SpaIcon, LocalOffer as LocalOfferIcon, Home as HomeIcon, Collections as ImageIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import api from '../services/api';
 import PageHeader from '../components/PageHeader';
 import ClayCard from '../components/ClayCard';
 import { CLAY } from '../theme/theme';
 
 const SECTIONS = [
-  { key: 'featuredProducts', label: 'Featured Products',  icon: <StarIcon sx={{ color: CLAY.gold }} />, items: 4 },
-  { key: 'bestSellers',      label: 'Best Sellers',       icon: <WhatshotIcon sx={{ color: CLAY.saffron }} />, items: 6 },
-  { key: 'trending',         label: 'Trending Now',       icon: <TrendingUpIcon sx={{ color: CLAY.indigo }} />, items: 4 },
-  { key: 'festivalSpecials', label: 'Festival Specials',  icon: <SpaIcon sx={{ color: CLAY.gold }} />, items: 3 },
-  { key: 'todaysDeals',      label: 'Today\'s Deals',     icon: <LocalOfferIcon sx={{ color: '#27AE60' }} />, items: 5 },
-];
-
-const MOCK_BANNERS = [
-  { id: 1, title: 'Navratri Special',   cta: 'Shop Now', link: '/navratri',   priority: 1, active: true,  image: 'https://images.unsplash.com/photo-1561571994-3c61c554181a?w=600&h=200&fit=crop' },
-  { id: 2, title: 'Diwali Collection',  cta: 'Explore',  link: '/diwali',    priority: 2, active: true,  image: '' },
-  { id: 3, title: 'New Arrivals',       cta: 'View All', link: '/new',        priority: 3, active: false, image: '' },
+  { key: 'featuredProducts', label: 'Featured Products',  icon: <StarIcon sx={{ color: CLAY.gold }} /> },
+  { key: 'bestSellers',      label: 'Best Sellers',       icon: <WhatshotIcon sx={{ color: CLAY.saffron }} /> },
+  { key: 'trending',         label: 'Trending Now',       icon: <TrendingUpIcon sx={{ color: CLAY.indigo }} /> },
+  { key: 'festivalSpecials', label: 'Festival Specials',  icon: <SpaIcon sx={{ color: CLAY.gold }} /> },
+  { key: 'todaysDeals',      label: "Today's Deals",      icon: <LocalOfferIcon sx={{ color: '#27AE60' }} /> },
 ];
 
 const LandingPage = () => {
-  const { t }             = useTranslation();
-  const [banners, setBanners] = useState(MOCK_BANNERS);
+  const { t } = useTranslation();
+  const [banners, setBanners]           = useState([]);
+  const [loadingBanners, setLoading]    = useState(true);
   const [bannerDialog, setBannerDialog] = useState(false);
-  const [form, setForm]   = useState({ title: '', cta: '', link: '', priority: 1, active: true });
+  const [saving, setSaving]             = useState(false);
+  const [snack, setSnack]               = useState({ open: false, msg: '', severity: 'success' });
+  const [form, setForm] = useState({
+    title: '', imageUrl: '', linkUrl: '', slot: 'HERO', sortOrder: 1, isActive: true,
+  });
 
-  const addBanner = () => {
-    setBanners(b => [...b, { ...form, id: Date.now(), image: '' }]);
-    setBannerDialog(false);
-    setForm({ title: '', cta: '', link: '', priority: 1, active: true });
+  const fetchBanners = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/homepage/banners');
+      setBanners(res.data.data?.banners || []);
+    } catch {
+      setBanners([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchBanners(); }, [fetchBanners]);
+
+  const addBanner = async () => {
+    if (!form.title || !form.imageUrl) return;
+    setSaving(true);
+    try {
+      await api.post('/homepage/banners', form);
+      setSnack({ open: true, msg: 'Banner added!', severity: 'success' });
+      setBannerDialog(false);
+      setForm({ title: '', imageUrl: '', linkUrl: '', slot: 'HERO', sortOrder: 1, isActive: true });
+      fetchBanners();
+    } catch (e) {
+      setSnack({ open: true, msg: e.response?.data?.message || 'Failed to add banner', severity: 'error' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteBanner = async (id) => {
+    try {
+      await api.delete(`/homepage/banners/${id}`);
+      setSnack({ open: true, msg: 'Banner deleted', severity: 'success' });
+      fetchBanners();
+    } catch {
+      setSnack({ open: true, msg: 'Failed to delete banner', severity: 'error' });
+    }
   };
 
   return (
@@ -44,7 +78,7 @@ const LandingPage = () => {
         icon={<HomeIcon />}
         actions={
           <Alert severity="info" sx={{ py: 0.5, px: 1.5, borderRadius: '10px', fontSize: '0.8rem' }}>
-            Homepage CMS — no developer needed
+            Homepage CMS â€” changes update the mobile app live
           </Alert>
         }
       />
@@ -60,37 +94,54 @@ const LandingPage = () => {
             {t('landingPage.addBanner')}
           </Button>
         </Box>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {banners.map((banner, i) => (
-            <Box key={banner.id} sx={{
-              display: 'flex', alignItems: 'center', gap: 2,
-              p: 2, borderRadius: '16px', border: `1px solid ${CLAY.divider}`,
-              bgcolor: banner.active ? `${CLAY.gold}05` : '#F9F9F9',
-              opacity: banner.active ? 1 : 0.6,
-            }}>
-              <DragIndicator sx={{ color: CLAY.warmGrey, cursor: 'grab' }} />
-              <Box sx={{ width: 80, height: 48, borderRadius: '10px', overflow: 'hidden', bgcolor: `${CLAY.gold}15`, flexShrink: 0 }}>
-                {banner.image
-                  ? <img src={banner.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <Box sx={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ImageIcon sx={{ color: CLAY.warmGrey, fontSize: 24 }} /></Box>}
-              </Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography fontWeight={700} noWrap sx={{ color: CLAY.maroon }}>{banner.title}</Typography>
-                <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
-                  <Chip label={`CTA: ${banner.cta}`} size="small" sx={{ bgcolor: `${CLAY.gold}15`, color: CLAY.maroon, fontSize: '0.68rem', fontWeight: 600 }} />
-                  <Chip label={`Priority: ${banner.priority}`} size="small" sx={{ bgcolor: `${CLAY.indigo}12`, color: CLAY.indigo, fontSize: '0.68rem', fontWeight: 600 }} />
+
+        {loadingBanners ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {Array(3).fill(0).map((_, i) => <Skeleton key={i} variant="rectangular" height={72} sx={{ borderRadius: '16px' }} />)}
+          </Box>
+        ) : banners.length === 0 ? (
+          <Box sx={{ textAlign: 'center', py: 4 }}>
+            <ImageIcon sx={{ fontSize: 40, color: CLAY.warmGrey }} />
+            <Typography variant="body2" sx={{ color: CLAY.warmGrey, mt: 1 }}>
+              No banners yet. Add your first hero banner above.
+            </Typography>
+          </Box>
+        ) : (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {banners.map((banner) => (
+              <Box key={banner.id} sx={{
+                display: 'flex', alignItems: 'center', gap: 2,
+                p: 2, borderRadius: '16px', border: `1px solid ${CLAY.divider}`,
+                bgcolor: banner.isActive ? `${CLAY.gold}05` : '#F9F9F9',
+                opacity: banner.isActive ? 1 : 0.6,
+              }}>
+                <DragIcon sx={{ color: CLAY.warmGrey, cursor: 'grab' }} />
+                <Box sx={{ width: 80, height: 48, borderRadius: '10px', overflow: 'hidden', bgcolor: `${CLAY.gold}15`, flexShrink: 0 }}>
+                  {banner.imageUrl
+                    ? <img src={banner.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    : <Box sx={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <ImageIcon sx={{ color: CLAY.warmGrey, fontSize: 24 }} />
+                      </Box>}
                 </Box>
-              </Box>
-              <Chip label={banner.active ? 'Active' : 'Inactive'} size="small" sx={{ bgcolor: banner.active ? '#E8F5E9' : '#FFEBEE', color: banner.active ? '#2E7D32' : '#C62828', fontWeight: 700 }} />
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <IconButton size="small" sx={{ borderRadius: '8px', bgcolor: `${CLAY.gold}15`, color: CLAY.maroon }}><Edit fontSize="small" /></IconButton>
-                <IconButton size="small" onClick={() => setBanners(b => b.filter(x => x.id !== banner.id))} sx={{ borderRadius: '8px', bgcolor: '#FFEBEE', color: '#C62828' }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography fontWeight={700} noWrap sx={{ color: CLAY.maroon }}>{banner.title}</Typography>
+                  <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
+                    <Chip label={`Slot: ${banner.slot}`} size="small" sx={{ bgcolor: `${CLAY.gold}15`, color: CLAY.maroon, fontSize: '0.68rem', fontWeight: 600 }} />
+                    <Chip label={`Order: ${banner.sortOrder}`} size="small" sx={{ bgcolor: `${CLAY.indigo}12`, color: CLAY.indigo, fontSize: '0.68rem', fontWeight: 600 }} />
+                  </Box>
+                </Box>
+                <Chip
+                  label={banner.isActive ? 'Active' : 'Inactive'}
+                  size="small"
+                  sx={{ bgcolor: banner.isActive ? '#E8F5E9' : '#FFEBEE', color: banner.isActive ? '#2E7D32' : '#C62828', fontWeight: 700 }}
+                />
+                <IconButton size="small" onClick={() => deleteBanner(banner.id)} sx={{ borderRadius: '8px', bgcolor: '#FFEBEE', color: '#C62828' }}>
                   <Delete fontSize="small" />
                 </IconButton>
               </Box>
-            </Box>
-          ))}
-        </Box>
+            ))}
+          </Box>
+        )}
       </ClayCard>
 
       {/* Content Sections */}
@@ -105,7 +156,7 @@ const LandingPage = () => {
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Typography fontWeight={700} sx={{ color: CLAY.maroon, fontSize: '0.9rem' }}>{section.label}</Typography>
-                  <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>{section.items} items configured</Typography>
+                  <Typography variant="caption" sx={{ color: CLAY.warmGrey }}>Auto-populated from products</Typography>
                 </Box>
                 <Chip label="Active" size="small" sx={{ bgcolor: '#E8F5E9', color: '#2E7D32', fontWeight: 700, fontSize: '0.7rem' }} />
               </Box>
@@ -121,20 +172,31 @@ const LandingPage = () => {
       <Dialog open={bannerDialog} onClose={() => setBannerDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontFamily: '"Cinzel", serif', color: CLAY.maroon }}>Add Hero Banner</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 2 }}>
-          <TextField label="Banner Title" fullWidth value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
+          <TextField label="Banner Title" fullWidth required value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
+          <TextField label="Image URL" fullWidth required value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} helperText="Direct link to the banner image" />
+          <TextField label="Link URL (optional)" fullWidth value={form.linkUrl} onChange={e => setForm(f => ({ ...f, linkUrl: e.target.value }))} />
           <Box sx={{ display: 'flex', gap: 2 }}>
-            <TextField label={t('landingPage.ctaText')} fullWidth value={form.cta} onChange={e => setForm(f => ({ ...f, cta: e.target.value }))} />
-            <TextField label={t('landingPage.ctaLink')} fullWidth value={form.link} onChange={e => setForm(f => ({ ...f, link: e.target.value }))} />
+            <TextField label="Slot" select fullWidth value={form.slot} onChange={e => setForm(f => ({ ...f, slot: e.target.value }))}>
+              {['HERO', 'MIDDLE', 'BOTTOM', 'SIDEBAR'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+            </TextField>
+            <TextField label="Sort Order" type="number" value={form.sortOrder} onChange={e => setForm(f => ({ ...f, sortOrder: Number(e.target.value) }))} sx={{ flex: 1 }} />
           </Box>
-          <TextField label={t('landingPage.priority')} type="number" value={form.priority} onChange={e => setForm(f => ({ ...f, priority: Number(e.target.value) }))} />
+          <FormControlLabel control={<Switch checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} />} label="Active" />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
           <Button onClick={() => setBannerDialog(false)} variant="outlined">Cancel</Button>
-          <Button onClick={addBanner} variant="contained" disabled={!form.title}>Add Banner</Button>
+          <Button onClick={addBanner} variant="contained" disabled={!form.title || !form.imageUrl || saving}>
+            {saving ? 'Adding...' : 'Add Banner'}
+          </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar open={snack.open} autoHideDuration={4000} onClose={() => setSnack(s => ({ ...s, open: false }))}>
+        <Alert severity={snack.severity} onClose={() => setSnack(s => ({ ...s, open: false }))}>{snack.msg}</Alert>
+      </Snackbar>
     </Box>
   );
 };
 
 export default LandingPage;
+

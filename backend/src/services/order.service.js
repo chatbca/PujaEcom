@@ -164,7 +164,40 @@ class OrderService {
     if (!order) {
       throw new AppError('Order not found', 404);
     }
-    return orderRepository.updateStatus(id, status);
+
+    const updatedOrder = await prisma.$transaction(async (tx) => {
+      // Stock rollback: when cancelling an order, restore stock for product items
+      if (status === 'CANCELLED' && order.status !== 'CANCELLED') {
+        const items = await tx.orderItem.findMany({
+          where: { orderId: id, productId: { not: null } },
+          select: { productId: true, quantity: true },
+        });
+
+        await Promise.all(
+          items
+            .filter((item) => item.productId)
+            .map((item) =>
+              tx.product.update({
+                where: { id: item.productId },
+                data: { stock: { increment: item.quantity } },
+              })
+            )
+        );
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: { status, updatedAt: new Date() },
+        include: {
+          items: { include: { product: true, pujaBucket: true } },
+          address: true,
+          payment: true,
+          user: { select: { id: true, name: true, email: true, phone: true } },
+        },
+      });
+    });
+
+    return updatedOrder;
   }
 
   async updateOrderPayment(id, paymentData) {
