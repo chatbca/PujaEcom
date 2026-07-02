@@ -1,3 +1,30 @@
+import '../providers/language_provider.dart';
+
+String _translateData(String text) {
+  if (LanguageProvider.activeLanguageCode == 'en') return text;
+  
+  final cleaned = text.trim().toLowerCase();
+  final Map<String, String> dataMappings = {
+    // Categories
+    'incense & dhoop': 'ಧೂಪ ಮತ್ತು ದೀಪ',
+    'puja utensils (vessels)': 'ಪೂಜಾ ಪಾತ್ರೆಗಳು',
+    'rangoli items': 'ರಂಗೋಲಿ ಸಾಮಗ್ರಿಗಳು',
+    'divine clothes': 'ದೇವತಾ ವಸ್ತ್ರಗಳು',
+    'homa items': 'ಹೋಮ ಸಾಮಗ್ರಿಗಳು',
+    
+    // Product Names
+    'natural sandalwood sticks': 'ನೈಸರ್ಗಿಕ ಶ್ರೀಗಂಧದ ಕಡ್ಡಿಗಳು',
+    'handcrafted brass puja thali': 'ಹಸ್ತನಿರ್ಮಿತ ಹಿತ್ತಾಳೆ ಪೂಜಾ ತಟ್ಟೆ',
+    'daily worship kit': 'ದೈನಂದಿನ ಪೂಜಾ ಕಿಟ್',
+    
+    // Descriptions
+    'vedic premium grade organic sandalwood incense sticks': 'ವೈದಿಕ ಪ್ರೀಮಿಯಂ ದರ್ಜೆಯ ಸಾವಯವ ಶ್ರೀಗಂಧದ ಪೂಜಾ ಧೂಪಕಡ್ಡಿಗಳು',
+    'engraved 10-inch designer brass plate with accessories': 'ಕೆತ್ತಿದ ೧೦-ಇಂಚಿನ ಡಿಸೈನರ್ ಹಿತ್ತಾಳೆ ತಟ್ಟೆ ಮತ್ತು ಪರಿಕರಗಳು',
+    'complete kit containing pooja plate and organic incense sticks': 'ಪೂಜಾ ತಟ್ಟೆ ಮತ್ತು ಸಾವಯವ ಧೂಪಕಡ್ಡಿಗಳನ್ನು ಒಳಗೊಂಡಿರುವ ಸಂಪೂರ್ಣ ಪೂಜಾ ಕಿಟ್',
+  };
+  
+  return dataMappings[cleaned] ?? text;
+}
 
 // User Model
 class User {
@@ -98,24 +125,28 @@ class Address {
 // Category Model
 class Category {
   final String id;
-  final String name;
+  final String _rawName;
   final String slug;
-  final String? description;
+  final String? _rawDescription;
   final String? image;
+
+  String get name => _translateData(_rawName);
+  String? get description => _rawDescription != null ? _translateData(_rawDescription) : null;
 
   Category({
     required this.id,
-    required this.name,
+    required String name,
     required this.slug,
-    this.description,
+    String? description,
     this.image,
-  });
+  }) : _rawName = name,
+       _rawDescription = description;
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      slug: json['slug'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      slug: json['slug'] as String? ?? '',
       description: json['description'] as String?,
       image: json['image'] as String?,
     );
@@ -123,9 +154,9 @@ class Category {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'name': name,
+        'name': _rawName,
         'slug': slug,
-        'description': description,
+        'description': _rawDescription,
         'image': image,
       };
 }
@@ -164,9 +195,9 @@ class ProductImage {
 // Product Model
 class Product {
   final String id;
-  final String name;
+  final String _rawName;
   final String slug;
-  final String description;
+  final String _rawDescription;
   final double price;
   final double? compareAtPrice;
   final int stock;
@@ -175,11 +206,14 @@ class Product {
   final bool isAvailable;
   final List<ProductImage> images;
 
+  String get name => _translateData(_rawName);
+  String get description => _translateData(_rawDescription);
+
   Product({
     required this.id,
-    required this.name,
+    required String name,
     required this.slug,
-    required this.description,
+    required String description,
     required this.price,
     this.compareAtPrice,
     required this.stock,
@@ -187,7 +221,8 @@ class Product {
     required this.isFeatured,
     required this.isAvailable,
     required this.images,
-  });
+  }) : _rawName = name,
+       _rawDescription = description;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     var imagesList = json['images'] as List? ?? [];
@@ -213,9 +248,9 @@ class Product {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'name': name,
+        'name': _rawName,
         'slug': slug,
-        'description': description,
+        'description': _rawDescription,
         'price': price,
         'compareAtPrice': compareAtPrice,
         'stock': stock,
@@ -266,20 +301,24 @@ class PujaBucketItem {
 // Puja Bucket Model (Puja Kit template)
 class PujaBucket {
   final String id;
-  final String name;
-  final String description;
+  final String _rawName;
+  final String _rawDescription;
   final double price;
   final String? image;
   final List<PujaBucketItem> items;
 
+  String get name => _translateData(_rawName);
+  String get description => _translateData(_rawDescription);
+
   PujaBucket({
     required this.id,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.price,
     this.image,
     required this.items,
-  });
+  }) : _rawName = name,
+       _rawDescription = description;
 
   factory PujaBucket.fromJson(Map<String, dynamic> json) {
     var itemsList = json['items'] as List? ?? [];
@@ -287,8 +326,8 @@ class PujaBucket {
         itemsList.map((item) => PujaBucketItem.fromJson(item)).toList();
 
     return PujaBucket(
-      id: json['id'] as String,
-      name: json['name'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
       price: double.tryParse(json['price'].toString()) ?? 0.0,
       image: json['image'] as String?,
@@ -298,8 +337,8 @@ class PujaBucket {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'name': name,
-        'description': description,
+        'name': _rawName,
+        'description': _rawDescription,
         'price': price,
         'image': image,
         'items': items.map((item) => item.toJson()).toList(),

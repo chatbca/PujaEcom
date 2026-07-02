@@ -29,10 +29,20 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps or curl)
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      // Check if it's a local origin (e.g., http://localhost:xxxx or http://127.0.0.1:xxxx)
+      const isLocal = origin.startsWith('http://localhost') || 
+                      origin.startsWith('http://127.0.0.1') ||
+                      origin.startsWith('https://localhost') ||
+                      origin.startsWith('https://127.0.0.1');
+
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin) || isLocal) {
         callback(null, true);
       } else {
-        callback(new AppError('Not allowed by CORS', 400));
+        callback(new AppError(`Not allowed by CORS: ${origin}`, 400));
       }
     },
     credentials: true,

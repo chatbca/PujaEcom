@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/language_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -114,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         elevation: 0,
         backgroundColor: AppColors.ivoryBackground,
         title: Text(
-          'Sacred Heritage',
+          Provider.of<LanguageProvider>(context).translate('app_title'),
           style: GoogleFonts.ebGaramond(
             fontSize: 24,
             fontWeight: FontWeight.w600,
@@ -169,6 +170,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             },
           ),
 
+          // Language Toggle
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: LanguageToggleButton(),
+          ),
+          const SizedBox(width: 4),
+
           // Profile/Menu
           IconButton(
             icon: const Icon(Icons.menu),
@@ -185,52 +193,60 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             // Search bar
             Padding(
               padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Search puja kits, products...',
-                  hintStyle: GoogleFonts.inter(
-                    color: AppColors.outline.withValues(alpha: 0.6),
-                  ),
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: AppColors.outline,
-                  ),
-                  suffixIcon: Icon(
-                    Icons.tune,
-                    color: AppColors.outline,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
-                      color: AppColors.outlineVariant,
-                      width: 1,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: AppColors.deepGold,
-                      width: 2,
-                    ),
-                  ),
-                ),
-                onSubmitted: (query) {
-                  if (query.trim().isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProductListScreen(searchQuery: query.trim()),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: Provider.of<LanguageProvider>(context).translate('search_hint'),
+                        hintStyle: GoogleFonts.inter(
+                          color: AppColors.outline.withValues(alpha: 0.6),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: AppColors.outline,
+                        ),
+                        suffixIcon: Icon(
+                          Icons.tune,
+                          color: AppColors.outline,
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: AppColors.outlineVariant,
+                            width: 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.deepGold,
+                            width: 2,
+                          ),
+                        ),
                       ),
-                    );
-                  }
-                },
+                      onSubmitted: (query) {
+                        if (query.trim().isNotEmpty) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductListScreen(searchQuery: query.trim()),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const LanguageToggleButton(),
+                ],
               ),
             ),
 
@@ -781,6 +797,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         );
       },
+    );
+  }
+}
+
+class LanguageToggleButton extends StatelessWidget {
+  const LanguageToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final langProvider = Provider.of<LanguageProvider>(context);
+    final isKannada = langProvider.currentLanguageCode == 'kn';
+
+    return GestureDetector(
+      onTap: () {
+        langProvider.setLanguage(isKannada ? 'en' : 'kn');
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.royalMaroon,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.deepGold, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(25),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            )
+          ],
+        ),
+        child: Text(
+          isKannada ? 'ಕನ್ನಡ' : 'ENG',
+          style: GoogleFonts.inter(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
+      ),
     );
   }
 }
