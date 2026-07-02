@@ -1,4 +1,4 @@
-﻿const prisma = require('../config/prisma');
+const prisma = require('../config/prisma');
 
 const toNumber = (value) => Number(value || 0);
 
@@ -292,6 +292,35 @@ class AdminController {
           monthlyData,
           methodBreakdown,
         },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  getAuditLogs = async (req, res, next) => {
+    try {
+      const page = req.query.page ? parseInt(req.query.page, 10) : 1;
+      const limit = req.query.limit ? parseInt(req.query.limit, 10) : 20;
+      const skip = (page - 1) * limit;
+
+      const [logs, total] = await Promise.all([
+        prisma.auditLog.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            actor: { select: { id: true, name: true, email: true } },
+          },
+        }),
+        prisma.auditLog.count(),
+      ]);
+
+      res.status(200).json({
+        status: 'success',
+        total,
+        page,
+        pages: Math.ceil(total / limit),
+        data: { logs },
       });
     } catch (error) {
       next(error);

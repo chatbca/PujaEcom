@@ -28,10 +28,10 @@ class ProductProvider extends ChangeNotifier {
       final response = await _api.get('/categories');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = (data['data'] != null && data['data']['categories'] != null)
+        final List rawList = (data['data'] is Map && data['data']['categories'] != null)
             ? data['data']['categories'] as List
-            : (data['categories'] as List? ?? data['data'] as List? ?? []);
-        _categories = list.map((c) => Category.fromJson(c)).toList();
+            : (data['categories'] as List? ?? []);
+        _categories = rawList.map((c) => Category.fromJson(c as Map<String, dynamic>)).toList();
       } else {
         _error = 'Failed to load categories';
       }
@@ -58,10 +58,10 @@ class ProductProvider extends ChangeNotifier {
       final response = await _api.get('/products$query');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = (data['data'] != null && data['data']['products'] != null)
+        final List rawList = (data['data'] is Map && data['data']['products'] != null)
             ? data['data']['products'] as List
-            : (data['products'] as List? ?? data['data'] as List? ?? []);
-        _products = list.map((p) => Product.fromJson(p)).toList();
+            : (data['products'] as List? ?? []);
+        _products = rawList.map((p) => Product.fromJson(p as Map<String, dynamic>)).toList();
       } else {
         _error = 'Failed to load products';
       }
@@ -86,10 +86,10 @@ class ProductProvider extends ChangeNotifier {
       final response = await _api.get('/puja-buckets$query');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = (data['data'] != null && data['data']['pujaBuckets'] != null)
+        final List rawList = (data['data'] is Map && data['data']['pujaBuckets'] != null)
             ? data['data']['pujaBuckets'] as List
-            : (data['pujaBuckets'] as List? ?? data['data'] as List? ?? []);
-        _pujaBuckets = list.map((b) => PujaBucket.fromJson(b)).toList();
+            : (data['pujaBuckets'] as List? ?? []);
+        _pujaBuckets = rawList.map((b) => PujaBucket.fromJson(b as Map<String, dynamic>)).toList();
       } else {
         _error = 'Failed to load puja kits';
       }

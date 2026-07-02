@@ -25,10 +25,15 @@ class AuthProvider extends ChangeNotifier {
       final response = await _api.get('/auth/me');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        _currentUser = User.fromJson(data['user'] ?? data);
-        _isLoading = false;
-        notifyListeners();
-        return true;
+        // Backend returns { status, data: { user: {...} } }
+        final userJson = (data['data'] is Map ? data['data']['user'] : null)
+            ?? data['user'];
+        if (userJson != null) {
+          _currentUser = User.fromJson(userJson as Map<String, dynamic>);
+          _isLoading = false;
+          notifyListeners();
+          return true;
+        }
       }
     } catch (e) {
       debugPrint('CheckAuthStatus error: $e');
@@ -115,10 +120,46 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
-  // Logout
+  Future<bool> updateProfile({required String name, String? email, String? phone}) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final Map<String, dynamic> body = {'name': name};
+      if (email != null && email.isNotEmpty) body['email'] = email;
+      if (phone != null && phone.isNotEmpty) body['phone'] = phone;
+
+      final response = await _api.patch('/users/me', body);
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // Backend returns: { status: 'success', data: { user: {...} } }
+        final userJson = (data['data'] is Map ? data['data']['user'] : null)
+            ?? data['user'];
+        if (userJson != null) {
+          _currentUser = User.fromJson(userJson as Map<String, dynamic>);
+          _isLoading = false;
+          notifyListeners();
+          return true;
+        }
+      } else {
+        _error = data['message'] ?? 'Failed to update profile';
+      }
+    } catch (e) {
+      _error = 'Error: $e';
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return false;
+  }
+
+  // Logout — clears token AND all in-memory state
   Future<void> logout() async {
     await _api.clearToken();
     _currentUser = null;
+    _error = null;
     notifyListeners();
   }
 }

@@ -132,7 +132,7 @@ class CartProvider extends ChangeNotifier {
     return false;
   }
 
-  // Clear cart
+  // Clear cart via API
   Future<void> clear() async {
     _isLoading = true;
     _error = null;
@@ -148,6 +148,13 @@ class CartProvider extends ChangeNotifier {
     }
 
     _isLoading = false;
+    notifyListeners();
+  }
+
+  // Clear cart state locally (e.g., on logout) — no API call
+  void clearLocal() {
+    _cart = null;
+    _error = null;
     notifyListeners();
   }
 }

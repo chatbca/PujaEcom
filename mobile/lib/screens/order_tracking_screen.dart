@@ -106,6 +106,38 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                                 const Text('TRACKING STATUS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.outline)),
                                 const SizedBox(height: 16),
                                 _buildStatusTimeline(order.status),
+                                if (order.deliveryPartner != null && order.deliveryPartner!.isNotEmpty &&
+                                    order.trackingNumber != null && order.trackingNumber!.isNotEmpty) ...[
+                                  const SizedBox(height: 16),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.ivoryBackground,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: AppColors.primaryGold.withValues(alpha: 0.2)),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.local_shipping, size: 16, color: AppColors.deepGold),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              'Courier: ${order.deliveryPartner}',
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Tracking Number: ${order.trackingNumber}',
+                                          style: const TextStyle(color: AppColors.outline, fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -118,7 +150,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   }
 
   Widget _buildStatusTimeline(String activeStatus) {
-    final statusList = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED'];
+    final statusList = ['PENDING', 'CONFIRMED', 'PACKED', 'DISPATCHED', 'DELIVERED'];
     final activeIndex = statusList.indexOf(activeStatus.toUpperCase());
     
     return Column(

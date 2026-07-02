@@ -3,9 +3,9 @@ import {
   Box, Typography, Grid, Chip, Button, InputAdornment, TextField,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   TablePagination, Avatar, Skeleton, IconButton, Dialog, DialogTitle,
-  DialogContent, DialogActions, Alert, Snackbar, Tooltip, Drawer,
+  DialogContent, DialogActions, Alert, Snackbar, Tooltip, Drawer, Divider, List, ListItem, ListItemText,
 } from '@mui/material';
-import { Search, Block, CheckCircle, ChevronRight } from '@mui/icons-material';
+import { Search, Block, CheckCircle, ChevronRight, Close } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import PageHeader from '../components/PageHeader';
@@ -13,15 +13,22 @@ import ClayCard from '../components/ClayCard';
 import { CLAY } from '../theme/theme';
 
 const Customers = () => {
-  const { t }               = useTranslation();
+  const { t } = useTranslation();
   const [customers, setCustomers] = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [search, setSearch]       = useState('');
-  const [page, setPage]           = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [total, setTotal]         = useState(0);
+  const [total, setTotal] = useState(0);
   const [blockDialog, setBlockDialog] = useState(null);
-  const [snack, setSnack]         = useState({ open: false, msg: '', severity: 'success' });
+  const [snack, setSnack] = useState({ open: false, msg: '', severity: 'success' });
+
+  // Notes Drawer State
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notes, setNotes] = useState([]);
+  const [loadingNotes, setLoadingNotes] = useState(false);
+  const [noteText, setNoteText] = useState('');
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
@@ -37,7 +44,9 @@ const Customers = () => {
     }
   }, [page, rowsPerPage, search]);
 
-  useEffect(() => { fetchCustomers(); }, [fetchCustomers]);
+  useEffect(() => {
+    fetchCustomers();
+  }, [fetchCustomers]);
 
   const handleToggleBlock = async () => {
     try {
@@ -47,6 +56,34 @@ const Customers = () => {
       fetchCustomers();
     } catch (e) {
       setSnack({ open: true, msg: e.response?.data?.message || 'Error', severity: 'error' });
+    }
+  };
+
+  const handleOpenNotes = async (customer) => {
+    setSelectedCustomer(customer);
+    setDrawerOpen(true);
+    setLoadingNotes(true);
+    try {
+      const res = await api.get(`/users/customers/${customer.id}/notes`);
+      setNotes(res.data.data?.notes || []);
+    } catch (e) {
+      setNotes([]);
+      setSnack({ open: true, msg: 'Failed to load customer notes', severity: 'error' });
+    } finally {
+      setLoadingNotes(false);
+    }
+  };
+
+  const handleAddNote = async () => {
+    if (!noteText.trim()) return;
+
+    try {
+      const res = await api.post(`/users/customers/${selectedCustomer.id}/notes`, { note: noteText.trim() });
+      setNotes(prev => [res.data.data.note, ...prev]);
+      setNoteText('');
+      setSnack({ open: true, msg: 'Note added successfully!', severity: 'success' });
+    } catch (err) {
+      setSnack({ open: true, msg: err.response?.data?.message || 'Failed to save note', severity: 'error' });
     }
   };
 
@@ -126,15 +163,27 @@ const Customers = () => {
                       />
                     </TableCell>
                     <TableCell align="center">
-                      <Tooltip title={c.isBlocked ? t('customers.unblockCustomer') : t('customers.blockCustomer')}>
-                        <IconButton
-                          size="small"
-                          onClick={() => setBlockDialog(c)}
-                          sx={{ borderRadius: '8px', bgcolor: c.isBlocked ? '#E8F5E9' : '#FFEBEE', color: c.isBlocked ? '#27AE60' : '#C62828' }}
-                        >
-                          {c.isBlocked ? <CheckCircle fontSize="small" /> : <Block fontSize="small" />}
-                        </IconButton>
-                      </Tooltip>
+                      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                        <Tooltip title={c.isBlocked ? t('customers.unblockCustomer') : t('customers.blockCustomer')}>
+                          <IconButton
+                            size="small"
+                            onClick={() => setBlockDialog(c)}
+                            sx={{ borderRadius: '8px', bgcolor: c.isBlocked ? '#E8F5E9' : '#FFEBEE', color: c.isBlocked ? '#27AE60' : '#C62828' }}
+                          >
+                            {c.isBlocked ? <CheckCircle fontSize="small" /> : <Block fontSize="small" />}
+                          </IconButton>
+                        </Tooltip>
+
+                        <Tooltip title="View Profile & Notes">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenNotes(c)}
+                            sx={{ borderRadius: '8px', bgcolor: `${CLAY.gold}15`, color: CLAY.maroon, ml: 1 }}
+                          >
+                            <ChevronRight fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -166,6 +215,130 @@ const Customers = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Notes Drawer */}
+      <Drawer
+        anchor="right"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{ sx: { width: { xs: '100%', sm: 450 }, p: 3 } }}
+      >
+        {selectedCustomer && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            {/* Header */}
+            <Box sx={{ display: 'flex', justify: 'space-between', alignItems: 'center', mb: 3 }}>
+              <Typography variant="h5" fontWeight="800">Customer File</Typography>
+              <IconButton onClick={() => setDrawerOpen(false)}><Close /></IconButton>
+            </Box>
+
+            {/* Profile Info */}
+            <Box sx={{ mb: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                <Avatar sx={{ width: 48, height: 48, bgcolor: `${CLAY.gold}20`, color: CLAY.maroon, fontWeight: 700, fontSize: '1.25rem' }}>
+                  {selectedCustomer.name?.charAt(0)}
+                </Avatar>
+                <Box>
+                  <Typography variant="h6" fontWeight="700">{selectedCustomer.name}</Typography>
+                  <Typography variant="body2" color="textSecondary">{selectedCustomer.email}</Typography>
+                </Box>
+              </Box>
+
+              <Grid container spacing={1.5} sx={{ mt: 1 }}>
+                <Grid item xs={6}>
+                  <Typography variant="caption" color="textSecondary">PHONE</Typography>
+                  <Typography variant="body2" fontWeight="600">{selectedCustomer.phone || '—'}</Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <Typography variant="caption" color="textSecondary">JOINED</Typography>
+                  <Typography variant="body2" fontWeight="600">
+                    {new Date(selectedCustomer.registeredAt).toLocaleDateString('en-IN')}
+                  </Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <Typography variant="caption" color="textSecondary">TOTAL ORDERS</Typography>
+                  <Typography variant="body2" fontWeight="600">{selectedCustomer.totalOrders}</Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <Typography variant="caption" color="textSecondary">LIFETIME VALUE (LTV)</Typography>
+                  <Typography variant="body2" fontWeight="600" color="primary">
+                    ₹{Number(selectedCustomer.totalSpent || 0).toLocaleString('en-IN')}
+                  </Typography>
+                </Grid>
+              </Grid>
+            </Box>
+
+            <Divider sx={{ my: 2 }} />
+
+            {/* Notes Section */}
+            <Typography variant="h6" fontWeight="700" sx={{ mb: 2 }}>Internal Notes</Typography>
+
+            {/* New Note Form */}
+            <Box sx={{ mb: 3 }}>
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                placeholder="Write an administrative note on this customer..."
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                sx={{ mb: 1.5, '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+              />
+              <Button
+                variant="contained"
+                onClick={handleAddNote}
+                disabled={!noteText.trim()}
+                fullWidth
+                sx={{ borderRadius: '10px', height: 40 }}
+              >
+                Save Note
+              </Button>
+            </Box>
+
+            {/* Notes List */}
+            <Box sx={{ flexGrow: 1, overflowY: 'auto', mt: 1 }}>
+              {loadingNotes ? (
+                <Typography align="center" sx={{ py: 2 }}>Loading notes...</Typography>
+              ) : notes.length === 0 ? (
+                <Typography align="center" color="textSecondary" sx={{ py: 4, fontStyle: 'italic' }}>
+                  No internal notes recorded.
+                </Typography>
+              ) : (
+                <List disablePadding>
+                  {notes.map((note) => (
+                    <ListItem
+                      key={note.id}
+                      alignItems="flex-start"
+                      sx={{
+                        mb: 1.5,
+                        p: 2,
+                        borderRadius: '12px',
+                        background: '#F9F9F9',
+                        border: '1px solid #EEEEEE',
+                        flexDirection: 'column'
+                      }}
+                    >
+                      <ListItemText
+                        primary={note.note}
+                        primaryTypographyProps={{ variant: 'body2', sx: { mb: 1, color: '#333' } }}
+                        secondary={
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', mt: 0.5 }}>
+                            <Typography variant="caption" color="textSecondary" fontWeight="600">
+                              By: {note.createdBy?.name || 'Admin'}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              {new Date(note.createdAt).toLocaleString('en-IN')}
+                            </Typography>
+                          </Box>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              )}
+            </Box>
+          </Box>
+        )}
+      </Drawer>
 
       <Snackbar open={snack.open} autoHideDuration={3000} onClose={() => setSnack(s => ({ ...s, open: false }))} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
         <Alert severity={snack.severity} variant="filled" sx={{ borderRadius: '16px' }}>{snack.msg}</Alert>

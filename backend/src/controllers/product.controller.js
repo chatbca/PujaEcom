@@ -55,7 +55,29 @@ class ProductController {
 
   updateProduct = async (req, res, next) => {
     try {
+      const oldProduct = await productService.getProductById(req.params.id);
       const product = await productService.updateProduct(req.params.id, req.body);
+
+      // Log audit trail if price or stock changed
+      const priceChanged = req.body.price !== undefined && Number(req.body.price) !== Number(oldProduct.price);
+      const stockChanged = req.body.stock !== undefined && Number(req.body.stock) !== Number(oldProduct.stock);
+
+      if (priceChanged || stockChanged) {
+        const auditService = require('../services/audit.service');
+        const payload = {};
+        if (priceChanged) payload.price = { old: Number(oldProduct.price), new: Number(req.body.price) };
+        if (stockChanged) payload.stock = { old: Number(oldProduct.stock), new: Number(req.body.stock) };
+
+        await auditService.log(
+          req.user.id,
+          'PRODUCT_UPDATE',
+          'Product',
+          product.id,
+          payload,
+          req
+        );
+      }
+
       res.status(200).json({
         status: 'success',
         data: { product },

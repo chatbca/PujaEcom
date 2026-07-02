@@ -1,4 +1,4 @@
-﻿const prisma = require('../config/prisma');
+const prisma = require('../config/prisma');
 const AppError = require('../utils/AppError');
 
 class UserController {
@@ -99,6 +99,99 @@ class UserController {
       next(error);
     }
   };
+
+  updateMe = async (req, res, next) => {
+    try {
+      const { name, email, phone } = req.body;
+      const dataToUpdate = {};
+      if (name) dataToUpdate.name = name;
+      if (email) dataToUpdate.email = email;
+      if (phone) dataToUpdate.phone = phone;
+
+      // Unique validation
+      if (email && email !== req.user.email) {
+        const existing = await prisma.user.findUnique({ where: { email } });
+        if (existing) {
+          return next(new AppError('Email address already in use', 400));
+        }
+      }
+      if (phone && phone !== req.user.phone) {
+        const existing = await prisma.user.findUnique({ where: { phone } });
+        if (existing) {
+          return next(new AppError('Phone number already in use', 400));
+        }
+      }
+
+      const updatedUser = await prisma.user.update({
+        where: { id: req.user.id },
+        data: dataToUpdate,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          createdAt: true,
+        },
+      });
+
+      res.status(200).json({
+        status: 'success',
+        data: { user: updatedUser },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getCustomerNotes = async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const notes = await prisma.customerNote.findMany({
+        where: { customerId: id },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          createdBy: { select: { id: true, name: true, email: true } },
+        },
+      });
+      res.status(200).json({
+        status: 'success',
+        data: { notes },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createCustomerNote = async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const { note } = req.body;
+
+      if (!note || !note.trim()) {
+        return next(new AppError('Note content cannot be empty', 400));
+      }
+
+      const newNote = await prisma.customerNote.create({
+        data: {
+          customerId: id,
+          note: note.trim(),
+          createdById: req.user.id,
+        },
+        include: {
+          createdBy: { select: { id: true, name: true, email: true } },
+        },
+      });
+
+      res.status(201).json({
+        status: 'success',
+        data: { note: newNote },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 module.exports = new UserController();
+

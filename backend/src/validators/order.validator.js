@@ -1,4 +1,4 @@
-﻿const { z } = require('zod');
+const { z } = require('zod');
 
 const createOrderSchema = z.object({
   addressId: z.string({
@@ -13,6 +13,8 @@ const updateOrderStatusSchema = z.object({
   status: z.enum(['PENDING', 'CONFIRMED', 'PACKED', 'DISPATCHED', 'DELIVERED', 'RETURNED', 'CANCELLED', 'REFUNDED'], {
     required_error: 'Order status is required',
   }),
+  deliveryPartner: z.string().optional().nullable(),
+  trackingNumber: z.string().optional().nullable(),
 });
 
 const updatePaymentStatusSchema = z.object({

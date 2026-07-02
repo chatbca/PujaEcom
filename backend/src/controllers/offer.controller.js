@@ -1,4 +1,4 @@
-﻿const prisma = require('../config/prisma');
+const prisma = require('../config/prisma');
 const AppError = require('../utils/AppError');
 
 class OfferController {
@@ -45,6 +45,10 @@ class OfferController {
           productId: productId || null, categoryId: categoryId || null, pujaBucketId: pujaBucketId || null,
         },
       });
+
+      const auditService = require('../services/audit.service');
+      await auditService.log(req.user.id, 'OFFER_CREATE', 'Offer', offer.id, { title, scope, discountValue }, req);
+
       res.status(201).json({ status: 'success', data: { offer } });
     } catch (error) { next(error); }
   };
@@ -70,6 +74,10 @@ class OfferController {
           ...(pujaBucketId !== undefined && { pujaBucketId: pujaBucketId || null }),
         },
       });
+
+      const auditService = require('../services/audit.service');
+      await auditService.log(req.user.id, 'OFFER_UPDATE', 'Offer', offer.id, { title: offer.title, isActive: offer.isActive }, req);
+
       res.status(200).json({ status: 'success', data: { offer } });
     } catch (error) { next(error); }
   };
@@ -79,6 +87,10 @@ class OfferController {
       const existing = await prisma.offer.findUnique({ where: { id: req.params.id } });
       if (!existing) return next(new AppError('Offer not found', 404));
       const offer = await prisma.offer.update({ where: { id: req.params.id }, data: { isActive: !existing.isActive } });
+
+      const auditService = require('../services/audit.service');
+      await auditService.log(req.user.id, 'OFFER_TOGGLE', 'Offer', offer.id, { title: offer.title, isActive: offer.isActive }, req);
+
       res.status(200).json({ status: 'success', data: { offer } });
     } catch (error) { next(error); }
   };
@@ -88,9 +100,14 @@ class OfferController {
       const existing = await prisma.offer.findUnique({ where: { id: req.params.id } });
       if (!existing) return next(new AppError('Offer not found', 404));
       await prisma.offer.delete({ where: { id: req.params.id } });
+
+      const auditService = require('../services/audit.service');
+      await auditService.log(req.user.id, 'OFFER_DELETE', 'Offer', existing.id, { title: existing.title }, req);
+
       res.status(204).send();
     } catch (error) { next(error); }
   };
+
 }
 
 module.exports = new OfferController();

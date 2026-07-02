@@ -8,6 +8,11 @@ class OrderService {
   async createOrder(userId, orderData) {
     const { addressId, paymentMethod } = orderData;
 
+    // Hard guard: reject non-COD orders as payment gateways are not yet configured
+    if (paymentMethod !== 'COD') {
+      throw new AppError('Only Cash on Delivery (COD) is supported at this time.', 400);
+    }
+
     // 1. Verify Shipping Address
     const address = await addressRepository.findById(addressId);
     if (!address) {
@@ -91,6 +96,17 @@ class OrderService {
       // Execute stock deductions
       await Promise.all(stockUpdates);
 
+      // Check COD limit if COD is used
+      if (paymentMethod === 'COD') {
+        const codSetting = await tx.storeSetting.findUnique({
+          where: { key: 'COD_MAX_LIMIT' },
+        });
+        const codLimit = codSetting && codSetting.value ? Number(codSetting.value) : 5000;
+        if (totalAmount > codLimit) {
+          throw new AppError(`Cash on Delivery (COD) is capped at a maximum of ₹${codLimit}.`, 400);
+        }
+      }
+
       // Create Order
       const newOrder = await tx.order.create({
         data: {
@@ -159,7 +175,7 @@ class OrderService {
     return orderRepository.findAll(options);
   }
 
-  async updateOrderStatus(id, status) {
+  async updateOrderStatus(id, status, deliveryData = {}) {
     const order = await orderRepository.findById(id);
     if (!order) {
       throw new AppError('Order not found', 404);
@@ -185,9 +201,14 @@ class OrderService {
         );
       }
 
+      const dataToUpdate = { status, updatedAt: new Date() };
+      if (deliveryData.deliveryPartner !== undefined) dataToUpdate.deliveryPartner = deliveryData.deliveryPartner;
+      if (deliveryData.trackingNumber !== undefined) dataToUpdate.trackingNumber = deliveryData.trackingNumber;
+      if (status === 'DELIVERED') dataToUpdate.deliveredAt = new Date();
+
       return tx.order.update({
         where: { id },
-        data: { status, updatedAt: new Date() },
+        data: dataToUpdate,
         include: {
           items: { include: { product: true, pujaBucket: true } },
           address: true,

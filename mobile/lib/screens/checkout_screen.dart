@@ -20,6 +20,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Address? _selectedAddress;
   String _paymentMethod = 'COD'; // COD, RAZORPAY, CARD, UPI
   bool _isSubmitting = false;
+  static const bool paymentGatewayEnabled = false; // Flag to enable/disable payment gateway integrations
 
   @override
   void initState() {
@@ -32,7 +33,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final response = await _api.get('/addresses');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = data['addresses'] as List? ?? data['data'] as List? ?? [];
+        // Backend returns { status, data: { addresses: [...] } }
+        final list = (data['data'] is Map ? data['data']['addresses'] as List? : null)
+            ?? data['addresses'] as List?
+            ?? [];
         final addresses = list.map((a) => Address.fromJson(a)).toList();
         
         if (addresses.isNotEmpty) {
@@ -44,6 +48,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           });
         }
       }
+
     } catch (e) {
       debugPrint('Error loading default address: $e');
     }
@@ -178,8 +183,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Column(
               children: [
                 _buildPaymentOption('COD', 'Cash On Delivery (COD)', Icons.money_outlined),
-                _buildPaymentOption('UPI', 'UPI Gateway (QR/PhonePe/GPay)', Icons.qr_code_outlined),
-                _buildPaymentOption('CARD', 'Credit / Debit Card', Icons.credit_card_outlined),
+                if (paymentGatewayEnabled) ...[
+                  _buildPaymentOption('UPI', 'UPI Gateway (QR/PhonePe/GPay)', Icons.qr_code_outlined),
+                  _buildPaymentOption('CARD', 'Credit / Debit Card', Icons.credit_card_outlined),
+                ],
               ],
             ),
 

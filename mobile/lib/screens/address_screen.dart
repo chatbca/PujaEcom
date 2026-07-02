@@ -30,7 +30,10 @@ class _AddressScreenState extends State<AddressScreen> {
       final response = await _api.get('/addresses');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = data['addresses'] as List? ?? data['data'] as List? ?? [];
+        // Backend returns { status, data: { addresses: [...] } }
+        final list = (data['data'] is Map ? data['data']['addresses'] as List? : null)
+            ?? data['addresses'] as List?
+            ?? [];
         setState(() {
           _addresses = list.map((a) => Address.fromJson(a)).toList();
         });

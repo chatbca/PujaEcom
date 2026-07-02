@@ -6,6 +6,7 @@ class User {
   final String? email;
   final String? phone;
   final String role;
+  final DateTime? createdAt;
 
   User({
     required this.id,
@@ -13,6 +14,7 @@ class User {
     this.email,
     this.phone,
     required this.role,
+    this.createdAt,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,9 @@ class User {
       email: json['email'] as String?,
       phone: json['phone'] as String?,
       role: json['role'] as String? ?? 'USER',
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'] as String)
+          : null,
     );
   }
 
@@ -31,6 +36,7 @@ class User {
         'email': email,
         'phone': phone,
         'role': role,
+        'createdAt': createdAt?.toIso8601String(),
       };
 }
 
@@ -186,12 +192,12 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) {
     var imagesList = json['images'] as List? ?? [];
     List<ProductImage> parsedImages =
-        imagesList.map((img) => ProductImage.fromJson(img)).toList();
+        imagesList.map((img) => ProductImage.fromJson(img as Map<String, dynamic>)).toList();
 
     return Product(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      slug: json['slug'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      slug: json['slug'] as String? ?? '',
       description: json['description'] as String? ?? '',
       price: double.tryParse(json['price'].toString()) ?? 0.0,
       compareAtPrice: json['compareAtPrice'] != null
@@ -435,6 +441,8 @@ class Order {
   final List<OrderItem> items;
   final Address? address;
   final DateTime createdAt;
+  final String? deliveryPartner;
+  final String? trackingNumber;
 
   Order({
     required this.id,
@@ -445,6 +453,8 @@ class Order {
     required this.items,
     this.address,
     required this.createdAt,
+    this.deliveryPartner,
+    this.trackingNumber,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
@@ -463,6 +473,8 @@ class Order {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
+      deliveryPartner: json['deliveryPartner'] as String?,
+      trackingNumber: json['trackingNumber'] as String?,
     );
   }
 
@@ -475,5 +487,7 @@ class Order {
         'items': items.map((item) => item.toJson()).toList(),
         'address': address?.toJson(),
         'createdAt': createdAt.toIso8601String(),
+        'deliveryPartner': deliveryPartner,
+        'trackingNumber': trackingNumber,
       };
 }

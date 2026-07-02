@@ -90,13 +90,52 @@ async function main() {
   const utensilsCategory = await prisma.category.upsert({
     where: { slug: 'puja-utensils' },
     update: {
-      name: 'Puja Utensils',
+      name: 'Puja Utensils (Vessels)',
       description: 'Pristine brass, copper, and silver plates, bowls, and lamps',
     },
     create: {
-      name: 'Puja Utensils',
+      name: 'Puja Utensils (Vessels)',
       slug: 'puja-utensils',
       description: 'Pristine brass, copper, and silver plates, bowls, and lamps',
+    },
+  });
+
+  const rangoliCategory = await prisma.category.upsert({
+    where: { slug: 'rangoli-items' },
+    update: {
+      name: 'Rangoli Items',
+      description: 'Vibrant powders, stencils, and borders for traditional rangoli',
+    },
+    create: {
+      name: 'Rangoli Items',
+      slug: 'rangoli-items',
+      description: 'Vibrant powders, stencils, and borders for traditional rangoli',
+    },
+  });
+
+  const clothesCategory = await prisma.category.upsert({
+    where: { slug: 'divine-clothes' },
+    update: {
+      name: 'Divine Clothes',
+      description: 'Drapes, dhoti, sashes, and designer clothes for deities',
+    },
+    create: {
+      name: 'Divine Clothes',
+      slug: 'divine-clothes',
+      description: 'Drapes, dhoti, sashes, and designer clothes for deities',
+    },
+  });
+
+  const homaCategory = await prisma.category.upsert({
+    where: { slug: 'homa-items' },
+    update: {
+      name: 'Homa Items',
+      description: 'Samagri, herbs, ghee, and wood for sacred fire ceremonies',
+    },
+    create: {
+      name: 'Homa Items',
+      slug: 'homa-items',
+      description: 'Samagri, herbs, ghee, and wood for sacred fire ceremonies',
     },
   });
   console.log('✅ Categories upserted.');
@@ -215,6 +254,16 @@ async function main() {
     });
     console.log('✅ Daily Worship Kit created.');
   }
+
+  // 6. Seed Store Settings
+  console.log('\nSeeding store settings...');
+  await prisma.storeSetting.upsert({
+    where: { key: 'COD_MAX_LIMIT' },
+    update: { value: 5000 },
+    create: { key: 'COD_MAX_LIMIT', value: 5000 },
+  });
+  console.log('✅ COD_MAX_LIMIT setting upserted.');
+
 
   console.log('\n⭐⭐⭐ DATABASE SEEDING SUCCEEDED! ⭐⭐⭐');
 }

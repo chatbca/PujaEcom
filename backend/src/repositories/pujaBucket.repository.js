@@ -57,7 +57,7 @@ class PujaBucketRepository {
           items: {
             include: {
               product: {
-                select: { name: true, price: true },
+                select: { id: true, name: true, slug: true, price: true, stock: true, isAvailable: true },
               },
             },
           },

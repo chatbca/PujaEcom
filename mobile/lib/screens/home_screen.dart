@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/cart_provider.dart';
+import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/design_system.dart';
@@ -13,6 +15,9 @@ import 'puja_kit_detail_screen.dart';
 import 'cart_screen.dart';
 import 'order_tracking_screen.dart';
 import 'login_screen.dart';
+import 'profile_screen.dart';
+import 'settings_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,6 +29,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
+  List<Map<String, dynamic>> _banners = [];
 
   @override
   void initState() {
@@ -38,7 +44,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
       final cartProvider = Provider.of<CartProvider>(context, listen: false);
       cartProvider.fetchCart();
+
+      _fetchBanners();
     });
+  }
+
+  Future<void> _fetchBanners() async {
+    try {
+      final api = ApiService();
+      final response = await api.get('/homepage/banners');
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final list = (data['data'] is Map ? data['data']['banners'] as List? : null)
+            ?? data['banners'] as List?
+            ?? [];
+        if (mounted) {
+          setState(() {
+            _banners = list.cast<Map<String, dynamic>>();
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Banner fetch error: $e');
+    }
   }
 
   @override
@@ -46,6 +74,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _searchController.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  Widget _defaultBannerContent(Map<String, dynamic> banner) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            banner['title'] as String? ?? 'Festival Special',
+            style: GoogleFonts.ebGaramond(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Shop Now →',
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: Colors.white70,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -165,6 +221,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ),
+                onSubmitted: (query) {
+                  if (query.trim().isNotEmpty) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ProductListScreen(searchQuery: query.trim()),
+                      ),
+                    );
+                  }
+                },
               ),
             ),
 
@@ -309,23 +375,69 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
             const SizedBox(height: 16),
 
-            // Featured banner
+            // Hero Banners — from admin CMS
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: MandalaBanner(
-                title: 'Festival Special',
-                subtitle: 'Exclusive puja kits for celebration',
-                gradientStart: AppColors.royalMaroon,
-                gradientEnd: AppColors.primaryGold,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProductListScreen(),
+              child: _banners.isNotEmpty
+                  ? SizedBox(
+                      height: 160,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _banners.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final banner = _banners[index];
+                          final imageUrl = banner['imageUrl'] as String? ?? '';
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const ProductListScreen(),
+                                ),
+                              );
+                            },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                width: MediaQuery.of(context).size.width - 64,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      AppColors.royalMaroon,
+                                      AppColors.primaryGold,
+                                    ],
+                                  ),
+                                ),
+                                child: imageUrl.isNotEmpty
+                                    ? Image.network(
+                                        getDisplayImageUrl(imageUrl),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => _defaultBannerContent(banner),
+                                      )
+                                    : _defaultBannerContent(banner),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : MandalaBanner(
+                      title: 'Festival Special',
+                      subtitle: 'Exclusive puja kits for celebration',
+                      gradientStart: AppColors.royalMaroon,
+                      gradientEnd: AppColors.primaryGold,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ProductListScreen(),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
 
             const SizedBox(height: 24),
@@ -589,7 +701,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   onTap: () {
                     Navigator.pop(context);
-                    // Navigate to profile
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfileScreen(),
+                      ),
+                    );
                   },
                 ),
                 ListTile(
@@ -626,7 +743,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   onTap: () {
                     Navigator.pop(context);
-                    // Navigate to settings
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SettingsScreen(),
+                      ),
+                    );
                   },
                 ),
                 const Divider(),
@@ -644,6 +766,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   onTap: () {
                     Navigator.pop(context);
+                    final cartProvider = Provider.of<CartProvider>(context, listen: false);
+                    cartProvider.clearLocal();
                     authProvider.logout();
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/product_provider.dart';
-import '../providers/cart_provider.dart';
 import '../theme/app_theme.dart';
 import 'product_detail_screen.dart';
 import '../widgets/design_system.dart';

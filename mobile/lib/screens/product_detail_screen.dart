@@ -235,10 +235,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           padding: const EdgeInsets.all(16.0),
           child: _isAdding
               ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGold))
-              : ElevatedButton(
-                  onPressed: _addToCart,
-                  child: const Text('ADD TO CART'),
-                ),
+              : product.stock <= 0 || !product.isAvailable
+                  ? ElevatedButton(
+                      onPressed: null, // Disabled
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.outline.withValues(alpha: 0.2),
+                        disabledForegroundColor: AppColors.outline,
+                      ),
+                      child: const Text('OUT OF STOCK'),
+                    )
+                  : ElevatedButton(
+                      onPressed: _addToCart,
+                      child: const Text('ADD TO CART'),
+                    ),
         ),
       ),
     );

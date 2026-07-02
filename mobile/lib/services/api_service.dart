@@ -90,6 +90,20 @@ class ApiService {
     return response;
   }
 
+  // PATCH Request
+  Future<http.Response> patch(String endpoint, Map<String, dynamic> body) async {
+    final token = await _getToken();
+    final url = Uri.parse('$baseUrl$endpoint');
+    debugPrint('ApiService PATCH: $url Body: ${jsonEncode(body)}');
+    final response = await http.patch(
+      url,
+      headers: _headers(token),
+      body: jsonEncode(body),
+    );
+    _logResponse(response);
+    return response;
+  }
+
   // DELETE Request
   Future<http.Response> delete(String endpoint) async {
     final token = await _getToken();

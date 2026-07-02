@@ -59,7 +59,20 @@ class OrderController {
 
   updateOrderStatus = async (req, res, next) => {
     try {
-      const order = await orderService.updateOrderStatus(req.params.id, req.body.status);
+      const { status, deliveryPartner, trackingNumber } = req.body;
+      const order = await orderService.updateOrderStatus(req.params.id, status, { deliveryPartner, trackingNumber });
+      
+      // Log audit trail
+      const auditService = require('../services/audit.service');
+      await auditService.log(
+        req.user.id,
+        'ORDER_STATUS_UPDATE',
+        'Order',
+        order.id,
+        { status, deliveryPartner, trackingNumber },
+        req
+      );
+
       res.status(200).json({
         status: 'success',
         data: { order },
