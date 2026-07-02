@@ -3,8 +3,11 @@ import '../providers/language_provider.dart';
 String _translateData(String text) {
   if (LanguageProvider.activeLanguageCode == 'en') return text;
   
-  final cleaned = text.trim().toLowerCase();
-  final Map<String, String> dataMappings = {
+  final cleaned = text.trim();
+  final lowerCleaned = cleaned.toLowerCase();
+  
+  // 1. Direct mappings
+  final Map<String, String> directMappings = {
     // Categories
     'incense & dhoop': 'ಧೂಪ ಮತ್ತು ದೀಪ',
     'puja utensils (vessels)': 'ಪೂಜಾ ಪಾತ್ರೆಗಳು',
@@ -21,9 +24,67 @@ String _translateData(String text) {
     'vedic premium grade organic sandalwood incense sticks': 'ವೈದಿಕ ಪ್ರೀಮಿಯಂ ದರ್ಜೆಯ ಸಾವಯವ ಶ್ರೀಗಂಧದ ಪೂಜಾ ಧೂಪಕಡ್ಡಿಗಳು',
     'engraved 10-inch designer brass plate with accessories': 'ಕೆತ್ತಿದ ೧೦-ಇಂಚಿನ ಡಿಸೈನರ್ ಹಿತ್ತಾಳೆ ತಟ್ಟೆ ಮತ್ತು ಪರಿಕರಗಳು',
     'complete kit containing pooja plate and organic incense sticks': 'ಪೂಜಾ ತಟ್ಟೆ ಮತ್ತು ಸಾವಯವ ಧೂಪಕಡ್ಡಿಗಳನ್ನು ಒಳಗೊಂಡಿರುವ ಸಂಪೂರ್ಣ ಪೂಜಾ ಕಿಟ್',
+    'imported product catalog': 'ಆಮದು ಮಾಡಿದ ಉತ್ಪನ್ನ ಕ್ಯಾಟಲಾಗ್',
   };
   
-  return dataMappings[cleaned] ?? text;
+  if (directMappings.containsKey(lowerCleaned)) {
+    return directMappings[lowerCleaned]!;
+  }
+  
+  // 2. Word dictionary
+  final Map<String, String> wordDictionary = {
+    'zip': 'ಜಿಪ್',
+    'lock': 'ಲಾಕ್',
+    'cover': 'ಕವರ್',
+    'cotton': 'ಹತ್ತಿ',
+    'mtr': 'ಮೀಟರ್',
+    'meters': 'ಮೀಟರ್',
+    'powder': 'ಪುಡಿ',
+    'water': 'ನೀರು',
+    'rose': 'ಗುಲಾಬಿ',
+    'incense': 'ಧೂಪಕಡ್ಡಿ',
+    'white': 'ಬಿಳಿ',
+    'mat': 'ಚಾಪೆ',
+    'box': 'ಡಬ್ಬಿ',
+    'sindhoora': 'ಸಿಂದೂರ',
+    'kumkum': 'ಕುಂಕುಮ',
+    'turmeric': 'ಅರಿಶಿನ',
+    'plate': 'ತಟ್ಟೆ',
+    'spoon': 'ಚಮಚ',
+    'gold': 'ಚಿನ್ನ',
+    'brass': 'ಹಿತ್ತಾಳೆ',
+    'silk': 'ರೇಷ್ಮೆ',
+    'saree': 'ಸೀರೆ',
+    'towel': 'ಟವಲ್',
+    'stand': 'ಸ್ಟ್ಯಾಂಡ್',
+    'pot': 'ಕುಂಡ',
+    'imported': 'ಆಮದು ಮಾಡಿದ',
+    'product': 'ಉತ್ಪನ್ನ',
+    'catalog': 'ಕ್ಯಾಟಲಾಗ್',
+    'all': 'ಎಲ್ಲ',
+    'products': 'ಉತ್ಪನ್ನಗಳು',
+    'natural': 'ನೈಸರ್ಗಿಕ',
+    'sandalwood': 'ಶ್ರೀಗಂಧದ',
+    'sticks': 'ಕಡ್ಡಿಗಳು',
+    'handcrafted': 'ಹಸ್ತನಿರ್ಮಿತ',
+    'puja': 'ಪೂಜಾ',
+    'thali': 'ತಟ್ಟೆ',
+    'daily': 'ದೈನಂದಿನ',
+    'worship': 'ಪೂಜೆ',
+    'kit': 'ಕಿಟ್',
+  };
+
+  final words = cleaned.split(' ');
+  final translatedWords = words.map((word) {
+    // Extract letters-only clean word for matching
+    final cleanWord = word.replaceAll(RegExp(r'[^a-zA-Z]'), '').toLowerCase();
+    if (wordDictionary.containsKey(cleanWord)) {
+      return word.toLowerCase().replaceAll(cleanWord, wordDictionary[cleanWord]!);
+    }
+    return word;
+  }).toList();
+  
+  return translatedWords.join(' ');
 }
 
 // User Model
