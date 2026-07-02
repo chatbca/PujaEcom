@@ -21,7 +21,23 @@ app.use(helmet({
 }));
 
 // 2. CORS setup
-app.use(cors());
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+  : ['*'];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new AppError('Not allowed by CORS', 400));
+      }
+    },
+    credentials: true,
+  })
+);
 
 // 3. Logger Middleware
 if (process.env.NODE_ENV === 'development') {

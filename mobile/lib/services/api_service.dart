@@ -9,9 +9,14 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
+  static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+
   // For Android emulator, localhost is mapped to 10.0.2.2.
   // For iOS/Web, it is mapped to localhost.
   static String get baseUrl {
+    if (_apiBaseUrl.isNotEmpty) {
+      return _apiBaseUrl;
+    }
     if (kIsWeb) {
       return 'http://localhost:5000/api/v1';
     }
