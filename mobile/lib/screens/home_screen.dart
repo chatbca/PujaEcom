@@ -177,12 +177,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
           const SizedBox(width: 4),
 
-          // Profile/Menu
-          IconButton(
-            icon: const Icon(Icons.menu),
-            color: AppColors.royalMaroon,
-            onPressed: () {
-              _showProfileMenu(context);
+          // Profile/Menu or Login Button
+          Consumer<AuthProvider>(
+            builder: (context, authProvider, child) {
+              if (authProvider.isAuthenticated) {
+                return IconButton(
+                  icon: const Icon(Icons.menu),
+                  color: AppColors.royalMaroon,
+                  onPressed: () => _showProfileMenu(context),
+                );
+              } else {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      );
+                    },
+                    icon: const Icon(Icons.login, color: AppColors.royalMaroon, size: 18),
+                    label: Text(
+                      'LOGIN',
+                      style: GoogleFonts.inter(
+                        color: AppColors.royalMaroon,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                );
+              }
             },
           ),
         ],
@@ -768,23 +793,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                 ),
                 const Divider(),
-                ListTile(
+                 ListTile(
                   leading: Icon(
-                    Icons.logout,
-                    color: Colors.red,
+                    authProvider.isAuthenticated ? Icons.logout : Icons.login,
+                    color: authProvider.isAuthenticated ? Colors.red : AppColors.royalMaroon,
                   ),
                   title: Text(
-                    'Logout',
+                    authProvider.isAuthenticated ? 'Logout' : 'Login',
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.w500,
-                      color: Colors.red,
+                      color: authProvider.isAuthenticated ? Colors.red : AppColors.royalMaroon,
                     ),
                   ),
                   onTap: () {
                     Navigator.pop(context);
-                    final cartProvider = Provider.of<CartProvider>(context, listen: false);
-                    cartProvider.clearLocal();
-                    authProvider.logout();
+                    if (authProvider.isAuthenticated) {
+                      final cartProvider = Provider.of<CartProvider>(context, listen: false);
+                      cartProvider.clearLocal();
+                      authProvider.logout();
+                    }
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => const LoginScreen(),

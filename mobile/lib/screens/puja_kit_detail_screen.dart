@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/product_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+import 'login_screen.dart';
 
 class PujaKitDetailScreen extends StatefulWidget {
   final String kitId;
@@ -63,6 +65,22 @@ class _PujaKitDetailScreenState extends State<PujaKitDetailScreen> {
 
   void _addToCart() async {
     if (_kit == null) return;
+    
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!authProvider.isAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please login to add items to your cart.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+      return;
+    }
+
     setState(() => _isAdding = true);
     
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
