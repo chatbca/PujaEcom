@@ -63,7 +63,10 @@ class AuthProvider extends ChangeNotifier {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final String token = data['token'];
         await _api.setToken(token);
-        _currentUser = User.fromJson(data['user'] ?? data);
+        // Backend returns { token, data: { user: {...} } }
+        final userJson = (data['data'] is Map ? data['data']['user'] : null)
+            ?? data['user'];
+        _currentUser = User.fromJson(userJson as Map<String, dynamic>);
         _isLoading = false;
         notifyListeners();
         return true;
@@ -104,7 +107,10 @@ class AuthProvider extends ChangeNotifier {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final String token = data['token'];
         await _api.setToken(token);
-        _currentUser = User.fromJson(data['user'] ?? data);
+        // Backend returns { token, data: { user: {...} } }
+        final userJson = (data['data'] is Map ? data['data']['user'] : null)
+            ?? data['user'];
+        _currentUser = User.fromJson(userJson as Map<String, dynamic>);
         _isLoading = false;
         notifyListeners();
         return true;
