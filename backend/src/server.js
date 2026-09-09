@@ -1,6 +1,8 @@
 const dotenv = require('dotenv');
+const http = require('http');
 const app = require('./app');
 const prisma = require('./config/prisma'); // DB Connection config
+const { initSocket } = require('./socket');
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (err) => {
@@ -27,7 +29,10 @@ const startServer = async () => {
       await prisma.$connect();
       console.log('Successfully connected to the Neon PostgreSQL database! 🔌');
 
-      server = app.listen(PORT, () => {
+      const httpServer = http.createServer(app);
+      initSocket(httpServer);
+
+      server = httpServer.listen(PORT, () => {
         console.log(`Server is running in ${process.env.NODE_ENV} mode on port ${PORT} 🚀`);
       });
       return;

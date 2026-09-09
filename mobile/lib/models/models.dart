@@ -413,6 +413,9 @@ class CartItem {
   final String? productId;
   final String? pujaBucketId;
   final int quantity;
+  final String? name;
+  final String? image;
+  final double? price;
   final Product? product;
   final PujaBucket? pujaBucket;
 
@@ -422,17 +425,40 @@ class CartItem {
     this.productId,
     this.pujaBucketId,
     required this.quantity,
+    this.name,
+    this.image,
+    this.price,
     this.product,
     this.pujaBucket,
   });
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
+    String? imgUrl = json['image'] as String?;
+    if (imgUrl == null && json['product'] != null && json['product']['images'] is List) {
+      final imgList = json['product']['images'] as List;
+      if (imgList.isNotEmpty && imgList[0] is Map) {
+        imgUrl = imgList[0]['url'] as String?;
+      }
+    }
+
+    double? parsedPrice;
+    if (json['price'] != null) {
+      parsedPrice = double.tryParse(json['price'].toString());
+    } else if (json['product'] != null && json['product']['price'] != null) {
+      parsedPrice = double.tryParse(json['product']['price'].toString());
+    } else if (json['pujaBucket'] != null && json['pujaBucket']['price'] != null) {
+      parsedPrice = double.tryParse(json['pujaBucket']['price'].toString());
+    }
+
     return CartItem(
-      id: json['id'] as String,
-      cartId: json['cartId'] as String,
-      productId: json['productId'] as String?,
-      pujaBucketId: json['pujaBucketId'] as String?,
-      quantity: json['quantity'] as int? ?? 1,
+      id: json['id']?.toString() ?? '',
+      cartId: json['cartId']?.toString() ?? '',
+      productId: json['productId']?.toString(),
+      pujaBucketId: json['pujaBucketId']?.toString(),
+      quantity: json['quantity'] is int ? json['quantity'] as int : int.tryParse(json['quantity']?.toString() ?? '1') ?? 1,
+      name: json['name'] as String? ?? json['product']?['name'] as String? ?? json['pujaBucket']?['name'] as String?,
+      image: imgUrl ?? json['pujaBucket']?['image'] as String?,
+      price: parsedPrice,
       product: json['product'] != null ? Product.fromJson(json['product']) : null,
       pujaBucket: json['pujaBucket'] != null
           ? PujaBucket.fromJson(json['pujaBucket'])
@@ -446,6 +472,9 @@ class CartItem {
         'productId': productId,
         'pujaBucketId': pujaBucketId,
         'quantity': quantity,
+        'name': name,
+        'image': image,
+        'price': price,
         'product': product?.toJson(),
         'pujaBucket': pujaBucket?.toJson(),
       };

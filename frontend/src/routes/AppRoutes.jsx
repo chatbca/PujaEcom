@@ -23,6 +23,7 @@ import Inventory from '../pages/Inventory';
 import MediaLibrary from '../pages/MediaLibrary';
 import Settings from '../pages/Settings';
 import Profile from '../pages/Profile';
+import LiveChat from '../pages/LiveChat';
 
 const AppRoutes = () => {
   return (
@@ -56,8 +57,9 @@ const AppRoutes = () => {
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:id" element={<OrderDetail />} />
 
-        {/* Customer list */}
+        {/* Customer list & Live Support */}
         <Route path="customers" element={<Customers />} />
+        <Route path="live-chat" element={<LiveChat />} />
 
         {/* Payments history */}
         <Route path="payments" element={<Payments />} />

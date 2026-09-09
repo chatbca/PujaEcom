@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design_system.dart';
 import 'checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
@@ -58,8 +59,9 @@ class _CartScreenState extends State<CartScreen> {
                         separatorBuilder: (context, index) => const Divider(height: 24),
                         itemBuilder: (context, index) {
                           final item = cart.items[index];
-                          final String title = item.product?.name ?? item.pujaBucket?.name ?? 'Sacred Item';
-                          final double price = item.product?.price ?? item.pujaBucket?.price ?? 0.0;
+                          final String title = item.name ?? item.product?.name ?? item.pujaBucket?.name ?? 'Sacred Item';
+                          final double price = item.price ?? item.product?.price ?? item.pujaBucket?.price ?? 0.0;
+                          final String? imageUrl = item.image ?? (item.product != null && item.product!.images.isNotEmpty ? item.product!.images[0].url : null) ?? item.pujaBucket?.image;
                           
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,11 +75,25 @@ class _CartScreenState extends State<CartScreen> {
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: AppColors.primaryGold.withValues(alpha: 0.1)),
                                 ),
-                                child: Center(
-                                  child: Icon(
-                                    item.product != null ? Icons.spa_outlined : Icons.inventory_2_outlined,
-                                    color: AppColors.primaryGold,
-                                  ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: (imageUrl != null && imageUrl.isNotEmpty)
+                                      ? Image.network(
+                                          getDisplayImageUrl(imageUrl),
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, err, stack) => Center(
+                                            child: Icon(
+                                              item.product != null ? Icons.spa_outlined : Icons.inventory_2_outlined,
+                                              color: AppColors.primaryGold,
+                                            ),
+                                          ),
+                                        )
+                                      : Center(
+                                          child: Icon(
+                                            item.product != null ? Icons.spa_outlined : Icons.inventory_2_outlined,
+                                            color: AppColors.primaryGold,
+                                          ),
+                                        ),
                                 ),
                               ),
                               const SizedBox(width: 16),

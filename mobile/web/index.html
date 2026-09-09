@@ -33,6 +33,82 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!-- Razorpay Standard Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    window.launchRazorpayCheckout = function(optionsJson, callback) {
+      try {
+        var options = typeof optionsJson === 'string' ? JSON.parse(optionsJson) : optionsJson;
+        options.handler = function(response) {
+          if (typeof callback === 'function') {
+            callback(JSON.stringify({
+              status: 'success',
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+              signature: response.razorpay_signature
+            }));
+          }
+        };
+        options.modal = {
+          ondismiss: function() {
+            if (typeof callback === 'function') {
+              callback(JSON.stringify({
+                status: 'dismissed'
+              }));
+            }
+          }
+        };
+        var rzp = new Razorpay(options);
+        rzp.on('payment.failed', function(resp) {
+          if (typeof callback === 'function') {
+            callback(JSON.stringify({
+              status: 'failed',
+              error: resp.error ? (resp.error.description || resp.error.reason) : 'Payment failed'
+            }));
+          }
+        });
+        rzp.open();
+      } catch(e) {
+        console.error('Razorpay invocation error:', e);
+        if (typeof callback === 'function') {
+          callback(JSON.stringify({
+            status: 'error',
+            error: e.message || 'Payment initiation error'
+          }));
+        }
+      }
+    };
+
+    // Live Geolocation Bridge
+    window.getUserLiveLocation = function(callback) {
+      if (!navigator.geolocation) {
+        if (typeof callback === 'function') {
+          callback(JSON.stringify({ success: false, error: 'Geolocation is not supported by your browser' }));
+        }
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          if (typeof callback === 'function') {
+            callback(JSON.stringify({
+              success: true,
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            }));
+          }
+        },
+        function(error) {
+          if (typeof callback === 'function') {
+            var msg = 'Location request timed out or was denied.';
+            if (error.code === 1) msg = 'Location access permission denied.';
+            else if (error.code === 2) msg = 'Location unavailable.';
+            callback(JSON.stringify({ success: false, error: msg }));
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

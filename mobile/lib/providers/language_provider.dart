@@ -168,6 +168,14 @@ class LanguageProvider with ChangeNotifier {
     'card': 'Credit / Debit Card',
     'upi': 'UPI Payment',
     'place_order': 'PLACE ORDER',
+    'live_support': 'Live Temple Support',
+    'chat_online': 'Admin Connected',
+    'chat_welcome': 'Namaste! How may we assist with your sacred puja rituals or orders today?',
+    'type_message': 'Type your message...',
+    'quick_order_status': 'Check Order Status',
+    'quick_puja_advice': 'Puja Samagri Guidance',
+    'quick_delivery': 'Delivery Inquiry',
+    'quick_custom_kit': 'Custom Puja Kit Request',
     'payment_safety_warning': 'Real payments are not processed yet. Gated.',
     
     // Forms & Details
@@ -232,6 +240,14 @@ class LanguageProvider with ChangeNotifier {
     'card': 'ಕ್ರೆಡಿಟ್ / ಡೆಬಿಟ್ ಕಾರ್ಡ್',
     'upi': 'ಯುಪಿಐ ಪಾವತಿ',
     'place_order': 'ಆರ್ಡರ್ ಮಾಡಿ',
+    'live_support': 'ನೇರ ದೇವಾಲಯ ಬೆಂಬಲ',
+    'chat_online': 'ಆಡಳಿತ ಸಂಪರ್ಕದಲ್ಲಿದೆ',
+    'chat_welcome': 'ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಪೂಜಾ ಆಚರಣೆಗಳು ಅಥವಾ ಆರ್ಡರ್‌ಗಳಿಗೆ ನಾವು ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?',
+    'type_message': 'ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಬರೆಯಿರಿ...',
+    'quick_order_status': 'ಆರ್ಡರ್ ಸ್ಥಿತಿ ತಿಳಿಯಿರಿ',
+    'quick_puja_advice': 'ಪೂಜಾ ಸಾಮಗ್ರಿ ಮಾರ್ಗದರ್ಶನ',
+    'quick_delivery': 'ವಿತರಣಾ ವಿಚಾರಣೆ',
+    'quick_custom_kit': 'ಕಸ್ಟಮ್ ಪೂಜಾ ಕಿಟ್ ವಿನಂತಿ',
     'payment_safety_warning': 'ನೈಜ ಪಾವತಿಗಳನ್ನು ಇನ್ನೂ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗಿಲ್ಲ.',
 
     // Forms & Details

@@ -89,6 +89,7 @@ model User {
   inventoryLogs InventoryMovement[] @relation("InventoryMovementAuthor")
   notifications Notification[]   @relation("NotificationRecipient")
   auditLogs     AuditLog[]       @relation("AuditLogActor")
+  conversations Conversation[]
 }
 
 model Address {
@@ -405,3 +406,40 @@ model AuditLog {
   meta         Json?
   createdAt    DateTime @default(now())
 }
+
+model Conversation {
+  id            String        @id @default(uuid())
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestId       String?
+  guestName     String?
+  guestPhone    String?
+  guestEmail    String?
+  status        String        @default("ACTIVE")
+  unreadByAdmin Int           @default(0)
+  unreadByUser  Int           @default(0)
+  lastMessageAt DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  messages      ChatMessage[]
+
+  @@index([userId])
+  @@index([guestId])
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderType     String
+  senderId       String?
+  senderName     String
+  message        String
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([createdAt])
+}
+

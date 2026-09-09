@@ -18,11 +18,8 @@ class CartProvider extends ChangeNotifier {
     if (_cart == null || _cart!.items.isEmpty) return 0.0;
     double total = 0.0;
     for (var item in _cart!.items) {
-      if (item.product != null) {
-        total += item.product!.price * item.quantity;
-      } else if (item.pujaBucket != null) {
-        total += item.pujaBucket!.price * item.quantity;
-      }
+      final itemPrice = item.price ?? item.product?.price ?? item.pujaBucket?.price ?? 0.0;
+      total += itemPrice * item.quantity;
     }
     return total;
   }

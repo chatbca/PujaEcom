@@ -6,7 +6,10 @@ class OrderController {
       const order = await orderService.createOrder(req.user.id, req.body);
       res.status(201).json({
         status: 'success',
-        data: { order },
+        data: {
+          order,
+          razorpayOrder: order.razorpayOrder,
+        },
       });
     } catch (error) {
       next(error);

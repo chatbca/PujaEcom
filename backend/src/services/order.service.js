@@ -6,11 +6,11 @@ const AppError = require('../utils/AppError');
 
 class OrderService {
   async createOrder(userId, orderData) {
-    const { addressId, paymentMethod } = orderData;
+    const { addressId, paymentMethod = 'COD' } = orderData;
+    const normalizedMethod = ['RAZORPAY', 'UPI', 'CARD'].includes(paymentMethod) ? 'RAZORPAY' : paymentMethod;
 
-    // Hard guard: reject non-COD orders as payment gateways are not yet configured
-    if (paymentMethod !== 'COD') {
-      throw new AppError('Only Cash on Delivery (COD) is supported at this time.', 400);
+    if (!['COD', 'RAZORPAY'].includes(normalizedMethod)) {
+      throw new AppError(`Unsupported payment method: ${paymentMethod}. Supported methods are COD and RAZORPAY.`, 400);
     }
 
     // 1. Verify Shipping Address
@@ -97,7 +97,7 @@ class OrderService {
       await Promise.all(stockUpdates);
 
       // Check COD limit if COD is used
-      if (paymentMethod === 'COD') {
+      if (normalizedMethod === 'COD') {
         const codSetting = await tx.storeSetting.findUnique({
           where: { key: 'COD_MAX_LIMIT' },
         });
@@ -126,7 +126,7 @@ class OrderService {
       await tx.payment.create({
         data: {
           orderId: newOrder.id,
-          method: paymentMethod,
+          method: normalizedMethod,
           amount: totalAmount,
           status: 'PENDING',
         },
@@ -140,8 +140,50 @@ class OrderService {
       return newOrder;
     });
 
-    // Return the created order with complete populated models
-    return orderRepository.findById(order.id);
+    // 4. Handle Razorpay Order Creation if online payment selected
+    let razorpayOrderData = null;
+    if (normalizedMethod === 'RAZORPAY') {
+      try {
+        const { getRazorpayInstance } = require('../config/razorpay');
+        const razorpay = getRazorpayInstance();
+        const rzpAmountInPaise = Math.round(Number(order.totalAmount) * 100);
+
+        const rzpOrder = await razorpay.orders.create({
+          amount: rzpAmountInPaise,
+          currency: 'INR',
+          receipt: order.orderNumber,
+          notes: {
+            orderId: order.id,
+            userId,
+          },
+        });
+
+        // Update payment with Razorpay Order ID as gatewayReference
+        await prisma.payment.update({
+          where: { orderId: order.id },
+          data: {
+            gatewayReference: rzpOrder.id,
+          },
+        });
+
+        razorpayOrderData = {
+          id: rzpOrder.id,
+          amount: rzpOrder.amount,
+          currency: rzpOrder.currency,
+          keyId: process.env.RAZORPAY_KEY_ID || 'rzp_test_TZpwFUaag8MfCo',
+        };
+      } catch (err) {
+        console.error('Razorpay order creation error:', err);
+        throw new AppError('Failed to initiate Razorpay payment order: ' + (err.error?.description || err.message), 502);
+      }
+    }
+
+    // Return the created order with complete populated models and razorpayOrder
+    const populatedOrder = await orderRepository.findById(order.id);
+    return {
+      ...populatedOrder,
+      razorpayOrder: razorpayOrderData,
+    };
   }
 
   async getOrderById(id, userId, role) {

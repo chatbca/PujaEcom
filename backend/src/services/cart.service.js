@@ -29,6 +29,7 @@ class CartService {
 
       return {
         id: item.id,
+        cartId: cart.id,
         productId: item.productId,
         pujaBucketId: item.pujaBucketId,
         name,
@@ -36,6 +37,8 @@ class CartService {
         price,
         quantity: item.quantity,
         total: itemTotal,
+        product: item.product,
+        pujaBucket: item.pujaBucket,
       };
     });
 

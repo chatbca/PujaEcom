@@ -5,6 +5,8 @@ import '../providers/cart_provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design_system.dart';
+import 'cart_screen.dart';
+import 'checkout_screen.dart';
 import 'login_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -45,12 +47,73 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     setState(() => _isAdding = false);
 
     if (mounted) {
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Added ${_quantity}x "${widget.product.name}" to cart!'),
+            backgroundColor: Colors.green,
+            action: SnackBarAction(
+              label: 'VIEW CART',
+              textColor: Colors.white,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const CartScreen()),
+                );
+              },
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(cartProvider.error ?? 'Failed to add item to Cart'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _buyNow() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!authProvider.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success ? 'Added to Cart successfully!' : 'Failed to add item to Cart'),
-          backgroundColor: success ? Colors.green : Theme.of(context).colorScheme.error,
+        const SnackBar(
+          content: Text('Please login to proceed with instant purchase.'),
+          backgroundColor: Colors.orange,
         ),
       );
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+      if (!mounted || !authProvider.isAuthenticated) return;
+    }
+
+    setState(() => _isAdding = true);
+    if (!mounted) return;
+    final cartProvider = Provider.of<CartProvider>(context, listen: false);
+    final success = await cartProvider.addItem(
+      productId: widget.product.id,
+      quantity: _quantity,
+    );
+    setState(() => _isAdding = false);
+
+    if (mounted) {
+      if (success) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const CheckoutScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(cartProvider.error ?? 'Failed to proceed to checkout'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     }
   }
 
@@ -248,22 +311,70 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                offset: const Offset(0, -3),
+                blurRadius: 10,
+              ),
+            ],
+          ),
           child: _isAdding
-              ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGold))
+              ? const SizedBox(
+                  height: 50,
+                  child: Center(child: CircularProgressIndicator(color: AppColors.primaryGold)),
+                )
               : product.stock <= 0 || !product.isAvailable
                   ? ElevatedButton(
                       onPressed: null, // Disabled
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.outline.withValues(alpha: 0.2),
                         disabledForegroundColor: AppColors.outline,
+                        minimumSize: const Size.fromHeight(50),
                       ),
                       child: const Text('OUT OF STOCK'),
                     )
-                  : ElevatedButton(
-                      onPressed: _addToCart,
-                      child: const Text('ADD TO CART'),
+                  : Row(
+                      children: [
+                        // Add to Cart Button
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.add_shopping_cart, size: 18),
+                            label: const Text('ADD TO CART'),
+                            onPressed: _addToCart,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.royalMaroon,
+                              side: const BorderSide(color: AppColors.royalMaroon, width: 1.5),
+                              minimumSize: const Size.fromHeight(50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        // Buy Now Button
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.bolt, size: 20, color: Colors.white),
+                            label: const Text('BUY NOW'),
+                            onPressed: _buyNow,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryGold,
+                              foregroundColor: Colors.white,
+                              elevation: 2,
+                              minimumSize: const Size.fromHeight(50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
         ),
       ),

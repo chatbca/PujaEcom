@@ -33,6 +33,7 @@ import {
   ExpandLess as CollapseNavIcon,
   Language as LangIcon,
   Spa as SpaIcon,
+  Chat as ChatIcon,
 } from '@mui/icons-material';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
@@ -74,6 +75,7 @@ const NAV_GROUPS = [
     label: 'CUSTOMERS',
     items: [
       { key: 'customers', icon: <CustomerIcon />, path: '/customers' },
+      { key: 'liveChat', icon: <ChatIcon />, path: '/live-chat' },
     ],
   },
   {

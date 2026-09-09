@@ -9,10 +9,7 @@ class CartRepository {
           include: {
             product: {
               include: {
-                images: {
-                  where: { isPrimary: true },
-                  take: 1,
-                },
+                images: true,
               },
             },
             pujaBucket: true,
