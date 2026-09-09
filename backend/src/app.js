@@ -33,13 +33,14 @@ app.use(
         return callback(null, true);
       }
 
-      // Check if it's a local origin (e.g., http://localhost:xxxx or http://127.0.0.1:xxxx)
+      // Check if it's a local origin or Vercel deployment preview
       const isLocal = origin.startsWith('http://localhost') || 
                       origin.startsWith('http://127.0.0.1') ||
                       origin.startsWith('https://localhost') ||
                       origin.startsWith('https://127.0.0.1');
+      const isVercel = origin.endsWith('.vercel.app');
 
-      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin) || isLocal) {
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin) || isLocal || isVercel) {
         callback(null, true);
       } else {
         callback(new AppError(`Not allowed by CORS: ${origin}`, 400));
